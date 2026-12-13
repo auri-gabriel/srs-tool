@@ -35,6 +35,7 @@ Acceptance criteria:
 - Entry-based authoring screens separate registers from entry editors for needs, sections, reviews, waivers, and verification records.
 - Verification editors allow users to select the requirements covered by each verification record.
 - Requirement relationship fields use selected-item lists with explicit add, remove, and multi-selection actions.
+- Relationship add actions open modal dialogs instead of expanding inline panels.
 - Validation findings provide actions that open the affected requirement field.
 - The example project includes the form-help, Simplified Technical English, and validation quick-fix requirements.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
@@ -66,6 +67,7 @@ Completed cycles:
 18. Added requirement selection to verification record management with bidirectional traceability updates.
 19. Replaced requirement relationship multi-select controls with explicit list and add-picker interactions.
 20. Added confirmed deletion and relationship cleanup to non-requirement entry editors.
+21. Moved relationship add pickers into modal dialogs and corrected list guidance spacing.
 
 Next milestones:
 

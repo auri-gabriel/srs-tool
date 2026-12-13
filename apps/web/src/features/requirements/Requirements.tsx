@@ -5,6 +5,7 @@ import type {
   VerificationMethod,
 } from '@srs/domain';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { RequirementField } from './requirementFields';
 import { ActionButton, FieldLabel, PageHeader } from '../../shared/ui';
 export type { RequirementField } from './requirementFields';
@@ -630,54 +631,75 @@ function RelationshipPicker({
         </ul>
       )}
       <p className="help-text">{copy('selectionHelp')}</p>
-      {isAdding && (
-        <div className="relationship-picker-panel">
-          <div className="relationship-picker-panel-heading">
-            <strong>{label}</strong>
-            <button
-              type="button"
-              className="relationship-remove"
-              onClick={() => setIsAdding(false)}
-            >
-              {copy('cancel')}
-            </button>
-          </div>
-          {availableItems.length === 0 ? (
-            <p className="muted">{copy('noAvailableItems')}</p>
-          ) : (
-            <div className="relationship-options">
-              {availableItems.map((item) => (
-                <label key={item.id}>
-                  <input
-                    type="checkbox"
-                    checked={pendingIds.includes(item.id)}
-                    onChange={(event) =>
-                      setPendingIds((current) =>
-                        event.target.checked
-                          ? [...current, item.id]
-                          : current.filter((id) => id !== item.id),
-                      )
-                    }
-                  />
-                  <span>
-                    <strong>{item.id}</strong> {item.label}
-                  </span>
-                </label>
-              ))}
-            </div>
-          )}
-          <ActionButton
-            type="button"
-            onClick={() => {
-              onChange([...selectedIds, ...pendingIds]);
-              setIsAdding(false);
+      {isAdding &&
+        createPortal(
+          <div
+            className="dialog-backdrop"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setIsAdding(false);
             }}
-            disabled={pendingIds.length === 0}
           >
-            {copy('addSelected')}
-          </ActionButton>
-        </div>
-      )}
+            <section
+              className="panel relationship-picker-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-label={label}
+            >
+              <div className="relationship-picker-panel-heading">
+                <div>
+                  <p className="eyebrow">{copy('addItem')}</p>
+                  <h2>{label}</h2>
+                </div>
+              </div>
+              <p className="muted">{copy('selectionHelp')}</p>
+              {availableItems.length === 0 ? (
+                <p className="muted">{copy('noAvailableItems')}</p>
+              ) : (
+                <div className="relationship-options">
+                  {availableItems.map((item) => (
+                    <label key={item.id}>
+                      <input
+                        type="checkbox"
+                        checked={pendingIds.includes(item.id)}
+                        onChange={(event) =>
+                          setPendingIds((current) =>
+                            event.target.checked
+                              ? [...current, item.id]
+                              : current.filter((id) => id !== item.id),
+                          )
+                        }
+                      />
+                      <span>
+                        <strong>{item.id}</strong> {item.label}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              <div className="dialog-actions">
+                <ActionButton
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setIsAdding(false)}
+                >
+                  {copy('cancel')}
+                </ActionButton>
+                <ActionButton
+                  type="button"
+                  onClick={() => {
+                    onChange([...selectedIds, ...pendingIds]);
+                    setIsAdding(false);
+                  }}
+                  disabled={pendingIds.length === 0}
+                >
+                  {copy('addSelected')}
+                </ActionButton>
+              </div>
+            </section>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

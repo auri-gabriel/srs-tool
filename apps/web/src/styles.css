@@ -314,6 +314,9 @@ label {
   border-top: 1px solid var(--line);
   padding-top: 1rem;
 }
+.relationship-picker > .help-text {
+  margin: 0.5rem 0 0;
+}
 .relationship-picker-heading,
 .relationship-picker-panel-heading {
   align-items: center;
@@ -371,11 +374,11 @@ label {
   margin: 0.65rem 0 0;
   padding: 0.75rem;
 }
-.relationship-picker-panel {
-  background: var(--surface-muted);
-  border: 1px solid var(--line);
-  margin-top: 0.75rem;
-  padding: 1rem;
+.relationship-picker-dialog {
+  max-height: min(680px, calc(100vh - 2rem));
+  max-width: 42rem;
+  overflow: auto;
+  width: 100%;
 }
 .relationship-options {
   display: grid;
