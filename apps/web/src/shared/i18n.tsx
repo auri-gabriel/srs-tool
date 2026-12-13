@@ -65,28 +65,41 @@ export const translations = {
     verificationMethodField: 'Verification method',
     verificationStatusField: 'Verification status',
     waiverRationaleField: 'Waiver rationale',
-    closeHelp: 'Close help',
+    closeHelp: 'Close',
     helpProjectTitle:
-      'Enter the name of the product or system in this specification.',
-    helpScope: 'State what the specification includes and excludes.',
+      'What to enter: The name of the product or system described by this document.\n\nTip: Use the name that stakeholders already recognize. Keep it stable across revisions.\n\nExample: Customer support portal',
+    helpScope:
+      'What to enter: The system capabilities, users, and boundaries covered by this specification. State what is out of scope.\n\nTip: Write short sentences. Do not describe implementation details unless they limit the solution.\n\nExample: The portal manages customer tickets. It does not provide phone support.',
     helpStakeholders:
-      'List the people or groups who use, review, or approve the system.',
+      'What to enter: The people or groups who use, review, approve, maintain, or are affected by the system. Enter one per line.\n\nTip: Include both direct users and decision-makers.\n\nExample: Support agent\nProduct owner\nSecurity reviewer',
     helpGlossary:
-      'List terms that readers must understand to use this specification.',
+      'What to enter: Terms, abbreviations, or domain words that readers must understand. Enter one definition per line.\n\nTip: Define each term in the context of this project. Do not copy unclear jargon.\n\nExample: SLA — Service level agreement for support response time',
     helpNeedStatement:
-      'Write one user or business need that the project must satisfy.',
-    helpNeedSource: 'Record where this need came from.',
-    helpSectionTitle: 'Give the document section a clear name.',
-    helpSectionDescription: 'State what information belongs in this section.',
-    helpReviewer: 'Enter the person who made the review decision.',
-    helpReviewTarget: 'Select the requirement that the review decision covers.',
-    helpDecision: 'Select the outcome of the review.',
-    helpReviewRationale: 'Explain the evidence for the review decision.',
-    helpWaiver: 'Explain why the team accepts this validation exception.',
-    helpVerificationTitle: 'Give the verification record a clear name.',
-    helpVerificationMethod: 'Select how the team will verify the record.',
-    helpVerificationStatus: 'Select the current verification state.',
-    helpLanguage: 'Select the language for the application interface.',
+      'What to enter: A user or business need that the project must satisfy. Describe the desired outcome, not a solution.\n\nTip: Start with “A user needs” or “The business needs”. Keep one need per entry.\n\nExample: A support agent needs one place to track the customer conversation.',
+    helpNeedSource:
+      'What to enter: The person, activity, decision, or document that provided the need.\n\nTip: Use a source that another reviewer can locate.\n\nExample: Support workshop, 2025-02-14',
+    helpSectionTitle:
+      'What to enter: A short name that tells readers what the document section contains.\n\nTip: Use a consistent noun phrase. Avoid vague names such as “Details”.\n\nExample: System context and stakeholders',
+    helpSectionDescription:
+      'What to enter: The information that belongs in this document section.\n\nTip: Describe the reader outcome. This helps authors keep content in the correct section.\n\nExample: Describe the system boundary, external actors, and operating environment.',
+    helpReviewer:
+      'What to enter: The person who made or recorded the review decision.\n\nTip: Use a name or team identity that can be traced to review evidence.\n\nExample: Ana Silva — Requirements engineering',
+    helpReviewTarget:
+      'What to enter: The requirement that this review decision covers.\n\nTip: Select one requirement per decision. Create another decision when the scope is different.\n\nExample: FR-011',
+    helpDecision:
+      'What to enter: The result of the review.\n\nTip: Accept only when the requirement has enough evidence. Use Needs change when the author must update it.\n\nExample: Needs change',
+    helpReviewRationale:
+      'What to enter: The evidence and reasoning that support the decision.\n\nTip: State the observed condition and the next action. Avoid “looks good” without evidence.\n\nExample: The statement is testable, but the acceptance criteria do not define the error case.',
+    helpWaiver:
+      'What to enter: Why the team accepts a known validation exception and who accepted it.\n\nTip: Include a risk or follow-up action. A waiver does not remove the underlying issue.\n\nExample: Accepted for this revision because the source is in the approved decision log. Add the link before release.',
+    helpVerificationTitle:
+      'What to enter: A short name for the verification activity or evidence record.\n\nTip: Name the result that the reviewer will find, not only the test tool.\n\nExample: Ticket creation acceptance test',
+    helpVerificationMethod:
+      'What to enter: The method that will provide evidence for the requirement.\n\nTip: Use Test for executable behavior, Inspection for document or interface checks, Analysis for calculated results, and Demonstration for observed operation.\n\nExample: Inspection',
+    helpVerificationStatus:
+      'What to enter: The current state of the verification record.\n\nTip: Use Planned before evidence exists. Use Blocked when a known dependency prevents execution.\n\nExample: Passed',
+    helpLanguage:
+      'What to enter: The language for the application interface.\n\nTip: This changes labels and guidance in this browser. It does not translate project content.\n\nExample: English',
     projectLifecycle: 'Project lifecycle',
     archivedProject: 'Archived project',
     activeProject: 'Active project',
@@ -107,30 +120,34 @@ export const translations = {
       'Add your first requirement to begin traceable authoring.',
     requirementDetails: 'Requirement details',
     title: 'Title',
-    helpRequirementTitle: 'Use a short name that identifies the requirement.',
+    helpRequirementTitle:
+      'What to enter: A short name that identifies the capability or condition.\n\nTip: Use a noun phrase. Avoid starting with “Requirement for”.\n\nExample: Manage SRS projects',
     statement: 'Statement',
-    helpStatement: 'Write one clear, testable system obligation.',
+    helpStatement:
+      'What to enter: One obligation that the system must satisfy.\n\nTip: Use “shall” for mandatory behavior and include one actor and one action. Avoid “and” when it joins separate behaviors.\n\nExample: The system shall allow a reviewer to approve a requirement.',
     oneClearObligation: 'Use one clear, testable obligation.',
     type: 'Type',
-    helpType: 'Select functional, quality, or constraint.',
+    helpType:
+      'What to enter: The category that best describes the requirement.\n\nTip: Use Functional for behavior, Quality for a measurable characteristic, and Constraint for an imposed rule or technology condition.\n\nExample: “The system shall respond within 2 seconds” is Quality.',
     functional: 'Functional',
     quality: 'Quality',
     constraint: 'Constraint',
     priority: 'Priority',
     helpPriority:
-      'Use Must for a required capability. Use Should or Could for lower priority.',
+      'What to enter: The delivery priority agreed by the project team.\n\nTip: Use Must only when the release cannot be accepted without it. Use Should or Could for lower-impact work.\n\nExample: Account recovery is Must when users cannot access the product without it.',
     must: 'Must',
     should: 'Should',
     could: 'Could',
     status: 'Status',
     helpStatus:
-      'Use Draft while writing. Use Review when it is ready for review.',
+      'What to enter: The current lifecycle state of the requirement.\n\nTip: Keep Draft while content is incomplete. Move to Review only when the statement, source, acceptance criteria, and verification method are ready.\n\nExample: Review',
     draft: 'Draft',
     review: 'Review',
     approved: 'Approved',
     rejected: 'Rejected',
     verification: 'Verification',
-    helpVerification: 'Select how a reviewer will verify this requirement.',
+    helpVerification:
+      'What to enter: The method that will produce objective evidence.\n\nTip: Choose Test for executable behavior, Inspection for documents or interfaces, Analysis for calculations, and Demonstration for observed operation.\n\nExample: Test',
     selectMethod: 'Select method',
     test: 'Test',
     inspection: 'Inspection',
@@ -143,22 +160,24 @@ export const translations = {
     missing: 'Missing',
     source: 'Source',
     helpSource:
-      'Record the decision, stakeholder, contract, or document that supports the requirement.',
+      'What to enter: The decision, stakeholder, contract, observation, or document that supports this requirement.\n\nTip: Name a source that another person can find. Do not use only “meeting” or “email”.\n\nExample: Product decision DEC-014, section 3',
     sourcePlaceholder: 'Stakeholder, contract, decision, or reference',
     acceptanceCriteria: 'Acceptance criteria',
     helpAcceptanceCriteria:
-      'Describe observable conditions that show the requirement is complete.',
+      'What to enter: Observable conditions that prove the requirement is satisfied.\n\nTip: Write conditions that a reviewer can check without guessing. Include normal and important failure cases.\n\nExample: Given a valid project file, the system opens it and shows its title within 2 seconds.',
     rationale: 'Rationale',
-    helpRationale: 'Explain why the requirement is needed.',
+    helpRationale:
+      'What to enter: The reason this requirement exists and the problem it addresses.\n\nTip: Link the reason to a stakeholder need, risk, decision, or business outcome.\n\nExample: A single project register reduces duplicate and conflicting requirements.',
     relatedRequirements: 'Related requirements',
     helpRelatedRequirements:
-      'Select requirements that depend on or support this requirement.',
+      'What to enter: Requirements that depend on, constrain, or support this requirement.\n\nTip: Add only meaningful relationships. Check both directions before creating a link.\n\nExample: A traceability report requirement may depend on the requirement register.',
     verificationRecords: 'Verification records',
     helpVerificationRecords:
-      'Select the evidence record used to verify this requirement.',
+      'What to enter: Verification records that contain evidence for this requirement.\n\nTip: Link a record that names the activity and its result. Do not link a planned record as proof of completion.\n\nExample: VER-003 — Project import acceptance test',
     helpStakeholderNeeds:
-      'Select the stakeholder needs that this requirement supports.',
-    selectionHelp: 'Use Ctrl or Command plus click to select multiple items.',
+      'What to enter: Stakeholder needs that this requirement helps satisfy.\n\nTip: Select every direct need, but do not create links only because two items use similar words.\n\nExample: A project export requirement supports the need for recoverable document history.',
+    selectionHelp:
+      'Tip: Use Ctrl or Command plus click to select multiple items. Select only needs that have a direct relationship.',
     qualityCoverage: 'Quality and coverage',
     reviewEvidence: 'Review the evidence behind the document.',
     automatedFindings: 'Validation findings',
@@ -344,28 +363,41 @@ export const translations = {
     verificationMethodField: 'Método de verificação',
     verificationStatusField: 'Status da verificação',
     waiverRationaleField: 'Justificativa da dispensa',
-    closeHelp: 'Fechar ajuda',
+    closeHelp: 'Fechar',
     helpProjectTitle:
-      'Informe o nome do produto ou sistema desta especificação.',
-    helpScope: 'Declare o que a especificação inclui e exclui.',
+      'O que informar: O nome do produto ou sistema descrito por este documento.\n\nDica: Use o nome que as partes interessadas já reconhecem. Mantenha-o estável entre versões.\n\nExemplo: Portal de atendimento ao cliente',
+    helpScope:
+      'O que informar: As capacidades, usuários e limites cobertos por esta especificação. Declare o que está fora do escopo.\n\nDica: Use frases curtas. Não descreva detalhes de implementação, exceto quando limitarem a solução.\n\nExemplo: O portal gerencia chamados de clientes. Ele não oferece atendimento telefônico.',
     helpStakeholders:
-      'Liste as pessoas ou grupos que usam, revisam ou aprovam o sistema.',
+      'O que informar: As pessoas ou grupos que usam, revisam, aprovam, mantêm ou são afetados pelo sistema. Informe um por linha.\n\nDica: Inclua usuários diretos e responsáveis por decisões.\n\nExemplo: Agente de suporte\nDono do produto\nRevisor de segurança',
     helpGlossary:
-      'Liste os termos que os leitores precisam entender para usar esta especificação.',
+      'O que informar: Termos, abreviações ou palavras do domínio que os leitores precisam entender. Informe uma definição por linha.\n\nDica: Defina cada termo no contexto deste projeto. Não copie jargão pouco claro.\n\nExemplo: SLA — Acordo de nível de serviço para o tempo de resposta do suporte',
     helpNeedStatement:
-      'Escreva uma necessidade de usuário ou negócio que o projeto deve atender.',
-    helpNeedSource: 'Registre a origem desta necessidade.',
-    helpSectionTitle: 'Dê um nome claro para a seção do documento.',
-    helpSectionDescription: 'Declare quais informações pertencem a esta seção.',
-    helpReviewer: 'Informe a pessoa que tomou a decisão de revisão.',
-    helpReviewTarget: 'Selecione o requisito coberto pela decisão de revisão.',
-    helpDecision: 'Selecione o resultado da revisão.',
-    helpReviewRationale: 'Explique as evidências da decisão de revisão.',
-    helpWaiver: 'Explique por que a equipe aceita esta exceção de validação.',
-    helpVerificationTitle: 'Dê um nome claro para o registro de verificação.',
-    helpVerificationMethod: 'Selecione como a equipe verificará o registro.',
-    helpVerificationStatus: 'Selecione o estado atual da verificação.',
-    helpLanguage: 'Selecione o idioma da interface da aplicação.',
+      'O que informar: Uma necessidade de usuário ou negócio que o projeto deve atender. Descreva o resultado desejado, não uma solução.\n\nDica: Comece com “Um usuário precisa” ou “O negócio precisa”. Mantenha uma necessidade por entrada.\n\nExemplo: Um agente de suporte precisa acompanhar a conversa com o cliente em um só lugar.',
+    helpNeedSource:
+      'O que informar: A pessoa, atividade, decisão ou documento que forneceu a necessidade.\n\nDica: Use uma fonte que outro revisor possa localizar.\n\nExemplo: Workshop de suporte, 14/02/2025',
+    helpSectionTitle:
+      'O que informar: Um nome curto que diga o que a seção contém.\n\nDica: Use uma expressão nominal consistente. Evite nomes vagos como “Detalhes”.\n\nExemplo: Contexto do sistema e partes interessadas',
+    helpSectionDescription:
+      'O que informar: As informações que pertencem a esta seção do documento.\n\nDica: Descreva o resultado esperado para o leitor. Isso ajuda a manter o conteúdo na seção correta.\n\nExemplo: Descreva os limites do sistema, os atores externos e o ambiente de operação.',
+    helpReviewer:
+      'O que informar: A pessoa que tomou ou registrou a decisão de revisão.\n\nDica: Use um nome ou equipe que possa ser relacionado às evidências da revisão.\n\nExemplo: Ana Silva — Engenharia de requisitos',
+    helpReviewTarget:
+      'O que informar: O requisito coberto por esta decisão de revisão.\n\nDica: Selecione um requisito por decisão. Crie outra decisão quando o escopo for diferente.\n\nExemplo: FR-011',
+    helpDecision:
+      'O que informar: O resultado da revisão.\n\nDica: Aceite somente quando houver evidência suficiente. Use Precisa de alteração quando o autor deve atualizar o requisito.\n\nExemplo: Precisa de alteração',
+    helpReviewRationale:
+      'O que informar: As evidências e o raciocínio que apoiam a decisão.\n\nDica: Declare a condição observada e a próxima ação. Evite “parece bom” sem evidência.\n\nExemplo: A declaração é testável, mas os critérios de aceitação não definem o caso de erro.',
+    helpWaiver:
+      'O que informar: Por que a equipe aceita uma exceção de validação conhecida e quem a aceitou.\n\nDica: Inclua o risco ou uma ação de acompanhamento. A dispensa não remove o problema.\n\nExemplo: Aceito nesta versão porque a fonte está no registro de decisões aprovado. Adicionar o link antes da liberação.',
+    helpVerificationTitle:
+      'O que informar: Um nome curto para a atividade de verificação ou registro de evidência.\n\nDica: Nomeie o resultado que o revisor encontrará, não apenas a ferramenta de teste.\n\nExemplo: Teste de aceitação de criação de chamado',
+    helpVerificationMethod:
+      'O que informar: O método que fornecerá evidência para o requisito.\n\nDica: Use Teste para comportamento executável, Inspeção para documentos ou interfaces, Análise para resultados calculados e Demonstração para operação observada.\n\nExemplo: Inspeção',
+    helpVerificationStatus:
+      'O que informar: O estado atual do registro de verificação.\n\nDica: Use Planejado antes de existir evidência. Use Bloqueado quando uma dependência impedir a execução.\n\nExemplo: Aprovado',
+    helpLanguage:
+      'O que informar: O idioma da interface da aplicação.\n\nDica: Isso altera rótulos e orientações neste navegador. Não traduz o conteúdo do projeto.\n\nExemplo: English',
     projectLifecycle: 'Ciclo de vida do projeto',
     archivedProject: 'Projeto arquivado',
     activeProject: 'Projeto ativo',
@@ -387,30 +419,34 @@ export const translations = {
       'Adicione seu primeiro requisito para iniciar a autoria rastreável.',
     requirementDetails: 'Detalhes do requisito',
     title: 'Título',
-    helpRequirementTitle: 'Use um nome curto que identifique o requisito.',
+    helpRequirementTitle:
+      'O que informar: Um nome curto que identifique a capacidade ou condição.\n\nDica: Use uma expressão nominal. Evite começar com “Requisito para”.\n\nExemplo: Gerenciar projetos SRS',
     statement: 'Declaração',
-    helpStatement: 'Escreva uma obrigação clara e testável do sistema.',
+    helpStatement:
+      'O que informar: Uma obrigação que o sistema deve atender.\n\nDica: Use “deve” para comportamento obrigatório e inclua um ator e uma ação. Evite “e” quando ele juntar comportamentos separados.\n\nExemplo: O sistema deve permitir que um revisor aprove um requisito.',
     oneClearObligation: 'Use uma obrigação clara e testável.',
     type: 'Tipo',
-    helpType: 'Selecione funcional, qualidade ou restrição.',
+    helpType:
+      'O que informar: A categoria que melhor descreve o requisito.\n\nDica: Use Funcional para comportamento, Qualidade para uma característica mensurável e Restrição para uma regra ou condição tecnológica imposta.\n\nExemplo: “O sistema deve responder em até 2 segundos” é Qualidade.',
     functional: 'Funcional',
     quality: 'Qualidade',
     constraint: 'Restrição',
     priority: 'Prioridade',
     helpPriority:
-      'Use Obrigatório para uma capacidade necessária. Use Deve ou Pode para prioridades menores.',
+      'O que informar: A prioridade de entrega acordada pela equipe.\n\nDica: Use Obrigatório somente quando a versão não puder ser aceita sem ele. Use Recomendado ou Opcional para impactos menores.\n\nExemplo: Recuperação de conta é Obrigatório quando usuários não podem acessar o produto sem ela.',
     must: 'Obrigatório',
     should: 'Recomendado',
     could: 'Opcional',
     status: 'Status',
     helpStatus:
-      'Use Rascunho enquanto escreve. Use Em revisão quando estiver pronto para revisão.',
+      'O que informar: O estado atual do ciclo de vida do requisito.\n\nDica: Mantenha Rascunho enquanto o conteúdo estiver incompleto. Use Em revisão quando declaração, fonte, critérios e método estiverem prontos.\n\nExemplo: Em revisão',
     draft: 'Rascunho',
     review: 'Em revisão',
     approved: 'Aprovado',
     rejected: 'Rejeitado',
     verification: 'Verificação',
-    helpVerification: 'Selecione como um revisor verificará este requisito.',
+    helpVerification:
+      'O que informar: O método que produzirá evidência objetiva.\n\nDica: Use Teste para comportamento executável, Inspeção para documentos ou interfaces, Análise para cálculos e Demonstração para operação observada.\n\nExemplo: Teste',
     selectMethod: 'Selecione o método',
     test: 'Teste',
     inspection: 'Inspeção',
@@ -423,21 +459,22 @@ export const translations = {
     missing: 'Ausente',
     source: 'Fonte',
     helpSource:
-      'Registre a decisão, parte interessada, contrato ou documento que apoia o requisito.',
+      'O que informar: A decisão, parte interessada, contrato, observação ou documento que apoia o requisito.\n\nDica: Nomeie uma fonte que outra pessoa possa localizar. Não use somente “reunião” ou “e-mail”.\n\nExemplo: Decisão de produto DEC-014, seção 3',
     sourcePlaceholder: 'Parte interessada, contrato, decisão ou referência',
     acceptanceCriteria: 'Critérios de aceitação',
     helpAcceptanceCriteria:
-      'Descreva condições observáveis que mostram que o requisito foi concluído.',
+      'O que informar: Condições observáveis que provam que o requisito foi atendido.\n\nDica: Escreva condições que um revisor possa verificar sem adivinhar. Inclua casos normais e falhas importantes.\n\nExemplo: Dado um arquivo de projeto válido, o sistema o abre e mostra seu título em até 2 segundos.',
     rationale: 'Justificativa',
-    helpRationale: 'Explique por que o requisito é necessário.',
+    helpRationale:
+      'O que informar: Por que o requisito existe e qual problema ele resolve.\n\nDica: Relacione o motivo a uma necessidade, risco, decisão ou resultado de negócio.\n\nExemplo: Um registro único de projetos reduz requisitos duplicados e conflitantes.',
     relatedRequirements: 'Requisitos relacionados',
     helpRelatedRequirements:
-      'Selecione requisitos que dependem deste requisito ou o apoiam.',
+      'O que informar: Requisitos que dependem deste requisito, o restringem ou o apoiam.\n\nDica: Adicione somente relações significativas. Verifique as duas direções antes de criar um vínculo.\n\nExemplo: Um requisito de relatório de rastreabilidade pode depender do registro de requisitos.',
     verificationRecords: 'Registros de verificação',
     helpVerificationRecords:
-      'Selecione o registro de evidência usado para verificar este requisito.',
+      'O que informar: Registros de verificação que contêm evidências para este requisito.\n\nDica: Relacione um registro que nomeie a atividade e o resultado. Não use um registro planejado como prova de conclusão.\n\nExemplo: VER-003 — Teste de aceitação de importação de projeto',
     helpStakeholderNeeds:
-      'Selecione as necessidades das partes interessadas apoiadas por este requisito.',
+      'O que informar: Necessidades das partes interessadas que este requisito ajuda a atender.\n\nDica: Selecione toda necessidade direta, mas não crie vínculos somente porque dois itens usam palavras parecidas.\n\nExemplo: Um requisito de exportação apoia a necessidade de histórico recuperável do documento.',
     selectionHelp:
       'Use Ctrl ou Command mais clique para selecionar vários itens.',
     qualityCoverage: 'Qualidade e cobertura',

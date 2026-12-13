@@ -98,7 +98,11 @@ export function FieldHelpButton({
             >
               <p className="eyebrow">{label}</p>
               <h2 id={titleId}>{label}</h2>
-              <p>{help}</p>
+              <div className="field-help-content">
+                {help.split('\n\n').map((paragraph, index) => (
+                  <p key={`${titleId}-${index}`}>{paragraph}</p>
+                ))}
+              </div>
               <div className="dialog-actions">
                 <ActionButton
                   variant="secondary"

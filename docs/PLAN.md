@@ -27,7 +27,7 @@ Acceptance criteria:
 - Changing a requirement type assigns the matching identifier prefix and updates traceability references.
 - Requirement editing supports confirmed deletion with traceability cleanup.
 - Requirement forms provide contextual help controls for each input.
-- Every authoring form provides a reusable help button that opens a modal with field guidance.
+- Every authoring form provides a reusable help button that opens a modal with field guidance, tips, and examples.
 - Entry-based authoring screens separate registers from entry editors for needs, sections, reviews, waivers, and verification records.
 - Validation findings provide actions that open the affected requirement field.
 - The example project includes the form-help, Simplified Technical English, and validation quick-fix requirements.
@@ -55,6 +55,7 @@ Completed cycles:
 13. Corrected requirement type changes and added the revised requirements to the example project.
 14. Added reusable modal help to project, overview, requirement, review, and traceability forms.
 15. Separated non-requirement entry lists from their editors across overview, review, and traceability screens.
+16. Expanded bilingual form guidance and changed the help modal action to a concise Close label.
 
 Next milestones:
 
