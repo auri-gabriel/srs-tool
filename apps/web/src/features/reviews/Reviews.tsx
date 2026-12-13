@@ -5,6 +5,7 @@ import {
 } from '@srs/domain';
 import { useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from '../../shared/i18n';
 import { ActionButton, FieldHelpButton, PageHeader } from '../../shared/ui';
 
@@ -31,6 +32,7 @@ export function Reviews({
         title={t('recordDecisions')}
         actions={
           <ActionButton onClick={() => setReviewId(addReviewDecision())}>
+            <Plus size={16} aria-hidden="true" />
             {t('addReviewDecision')}
           </ActionButton>
         }
@@ -136,6 +138,7 @@ function EntryRegister({
         </div>
         {addLabel && onAdd && (
           <ActionButton variant="secondary" onClick={onAdd}>
+            <Plus size={16} aria-hidden="true" />
             {addLabel}
           </ActionButton>
         )}
@@ -325,6 +328,7 @@ function EditorShell({
               if (window.confirm(t('confirmDeleteEntry'))) onDelete();
             }}
           >
+            <Trash2 size={16} aria-hidden="true" />
             {t('deleteEntry')}
           </ActionButton>
           <ActionButton variant="secondary" onClick={onBack}>

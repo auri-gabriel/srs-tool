@@ -1,5 +1,13 @@
 import { ProjectManagementScreen } from '../features/projects/ProjectManagementScreen';
-import { ArrowLeft } from 'lucide-react';
+import {
+  ArrowLeft,
+  CircleHelp,
+  GitBranch,
+  History,
+  LayoutDashboard,
+  ListChecks,
+  MessageSquareCheck,
+} from 'lucide-react';
 import { ExportReviewDialog } from '../features/exports/ExportReviewDialog';
 import {
   Requirements,
@@ -56,6 +64,15 @@ export function AppShell({ controller }: { controller: AppController }) {
     exportProject,
     importProjectFile,
   } = controller;
+
+  const navigationIcons = {
+    overview: LayoutDashboard,
+    requirements: ListChecks,
+    traceability: GitBranch,
+    reviews: MessageSquareCheck,
+    revisions: History,
+    help: CircleHelp,
+  } as const;
 
   if (!isProjectOpen) {
     return (
@@ -147,7 +164,15 @@ export function AppShell({ controller }: { controller: AppController }) {
               className={view === item ? 'nav-item active' : 'nav-item'}
               onClick={() => setView(item)}
             >
-              {t(item)}
+              <span className="nav-item-label">
+                {(() => {
+                  const Icon = navigationIcons[item];
+                  return (
+                    <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+                  );
+                })()}
+                {t(item)}
+              </span>
               {item === 'requirements' && (
                 <span>{project.requirements.length}</span>
               )}

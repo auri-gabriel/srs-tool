@@ -1,6 +1,12 @@
 import type { Project, Section, StakeholderNeed } from '@srs/domain';
 import { useState, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import {
+  Archive,
+  ArchiveRestore,
+  ChevronRight,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { useTranslation } from '../../shared/i18n';
 import { ActionButton, FieldLabel, PageHeader } from '../../shared/ui';
 
@@ -190,6 +196,11 @@ export function Overview({ project, updateProject, addNeed }: OverviewProps) {
           variant="secondary"
           onClick={() => updateProject({ archived: !project.archived })}
         >
+          {project.archived ? (
+            <ArchiveRestore size={16} aria-hidden="true" />
+          ) : (
+            <Archive size={16} aria-hidden="true" />
+          )}
           {project.archived ? t('restoreProject') : t('archiveProject')}
         </ActionButton>
       </section>
@@ -231,6 +242,7 @@ function EntryRegister({
           <h3>{title}</h3>
         </div>
         <ActionButton variant="secondary" onClick={onAdd}>
+          <Plus size={16} aria-hidden="true" />
           {addLabel}
         </ActionButton>
       </div>
@@ -374,6 +386,7 @@ function EntryEditor({
               if (window.confirm(t('confirmDeleteEntry'))) onDelete();
             }}
           >
+            <Trash2 size={16} aria-hidden="true" />
             {t('deleteEntry')}
           </ActionButton>
           <ActionButton variant="secondary" onClick={onBack}>

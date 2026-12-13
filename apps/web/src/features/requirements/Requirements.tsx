@@ -6,7 +6,7 @@ import type {
 } from '@srs/domain';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { RequirementField } from './requirementFields';
 import { ActionButton, FieldLabel, PageHeader } from '../../shared/ui';
 export type { RequirementField } from './requirementFields';
@@ -157,7 +157,10 @@ export function Requirements({
         eyebrow={copy('requirementManagement')}
         title={copy('verifiableRequirements')}
         actions={
-          <ActionButton onClick={onAdd}>{copy('addRequirement')}</ActionButton>
+          <ActionButton onClick={onAdd}>
+            <Plus size={16} aria-hidden="true" />
+            {copy('addRequirement')}
+          </ActionButton>
         }
       />
       <section className="panel requirement-management-panel">
@@ -252,6 +255,7 @@ export function Requirements({
                         className="small-button secondary"
                         onClick={() => onSelect(item.id)}
                       >
+                        <Pencil size={14} aria-hidden="true" />
                         {copy('editRequirement')}
                       </button>
                     </td>
@@ -311,6 +315,7 @@ function RequirementEditor({
             className="danger secondary"
             onClick={() => setIsDeleteConfirmationVisible(true)}
           >
+            <Trash2 size={16} aria-hidden="true" />
             {copy('deleteRequirement')}
           </button>
           <button className="secondary" onClick={onClose}>
@@ -336,6 +341,7 @@ function RequirementEditor({
               {copy('cancelDelete')}
             </button>
             <button className="danger" onClick={onDelete}>
+              <Trash2 size={16} aria-hidden="true" />
               {copy('deleteRequirement')}
             </button>
           </div>

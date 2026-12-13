@@ -36,7 +36,11 @@ export function ActionButton({
   return (
     <button
       {...props}
-      className={[variant === 'primary' ? '' : variant, props.className]
+      className={[
+        'action-button',
+        variant === 'primary' ? '' : variant,
+        props.className,
+      ]
         .filter(Boolean)
         .join(' ')}
     />

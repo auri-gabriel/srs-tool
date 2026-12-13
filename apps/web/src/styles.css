@@ -65,6 +65,13 @@ textarea:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+.action-button,
+.file-button {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.45rem;
+  justify-content: center;
+}
 .secondary {
   background: var(--surface-muted);
   color: var(--brand-blue-dark);
@@ -159,12 +166,17 @@ textarea:focus-visible {
   color: var(--brand-blue-dark);
   font-weight: 700;
 }
-.nav-item span {
+.nav-item > span:not(.nav-item-label) {
   background: var(--surface);
   border-radius: 99px;
   color: var(--text-muted);
   font-size: 0.75rem;
   padding: 0.1rem 0.45rem;
+}
+.nav-item-label {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.55rem;
 }
 .sidebar-footer {
   border-top: 1px solid var(--line);

@@ -1,4 +1,5 @@
 import type { Project } from '@srs/domain';
+import { Download, FileDown, Save } from 'lucide-react';
 import { useTranslation } from '../../shared/i18n';
 import { ActionButton, PageHeader } from '../../shared/ui';
 
@@ -22,9 +23,11 @@ export function Revisions({
         actions={
           <>
             <ActionButton variant="secondary" onClick={onExport}>
+              <FileDown size={16} aria-hidden="true" />
               {t('exportMarkdown')}
             </ActionButton>
             <ActionButton onClick={onSaveRevision}>
+              <Save size={16} aria-hidden="true" />
               {t('saveRevision')}
             </ActionButton>
           </>
@@ -50,6 +53,7 @@ export function Revisions({
                   )
                 }
               >
+                <Download size={16} aria-hidden="true" />
                 {t('downloadMarkdown')}
               </ActionButton>
             </div>

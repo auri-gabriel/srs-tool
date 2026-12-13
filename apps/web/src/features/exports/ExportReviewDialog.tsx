@@ -1,4 +1,5 @@
 import type { ValidationFinding } from '@srs/domain';
+import { Download, RotateCcw } from 'lucide-react';
 import { ActionButton } from '../../shared/ui';
 
 type ExportCopy = (key: ExportTranslationKey) => string;
@@ -129,9 +130,11 @@ export function ExportReviewDialog({
         )}
         <div className="dialog-actions">
           <ActionButton variant="secondary" onClick={onCancel}>
+            <RotateCcw size={16} aria-hidden="true" />
             {copy('cancelExport')}
           </ActionButton>
           <ActionButton onClick={onConfirm}>
+            <Download size={16} aria-hidden="true" />
             {copy('downloadAnyway')}
           </ActionButton>
         </div>

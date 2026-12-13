@@ -7,6 +7,7 @@ import {
 } from '@srs/domain';
 import { useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
+import { FilePlus, Plus, Trash2 } from 'lucide-react';
 import { useTranslation, type Translation } from '../../shared/i18n';
 import type { RequirementField } from '../requirements/requirementFields';
 import { ActionButton, FieldHelpButton, PageHeader } from '../../shared/ui';
@@ -128,6 +129,7 @@ export function Traceability({
                     className="small-button"
                     onClick={() => addWaiver(finding.ruleId, finding.location)}
                   >
+                    <FilePlus size={16} aria-hidden="true" />
                     {t('recordWaiver')}
                   </ActionButton>
                 )}
@@ -276,6 +278,7 @@ function EntryRegister({
           <p className="muted">{help}</p>
         </div>
         <ActionButton variant="secondary" onClick={onAdd}>
+          <Plus size={16} aria-hidden="true" />
           {addLabel}
         </ActionButton>
       </div>
@@ -453,6 +456,7 @@ function EditorShell({
               if (window.confirm(t('confirmDeleteEntry'))) onDelete();
             }}
           >
+            <Trash2 size={16} aria-hidden="true" />
             {t('deleteEntry')}
           </ActionButton>
           <ActionButton variant="secondary" onClick={onBack}>

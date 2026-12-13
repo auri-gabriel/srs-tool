@@ -1,5 +1,14 @@
 import type { Project } from '@srs/domain';
 import { useState } from 'react';
+import {
+  Archive,
+  ArchiveRestore,
+  Download,
+  FolderOpen,
+  Plus,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import type { Language } from '../../shared/i18n';
 import { ActionButton, FieldHelpButton } from '../../shared/ui';
 
@@ -114,12 +123,19 @@ export function ProjectManagementScreen({
       </dl>
       <div className="management-project-actions">
         <ActionButton onClick={() => onOpen(project)}>
+          <FolderOpen size={16} aria-hidden="true" />
           {copy.openProject}
         </ActionButton>
         <ActionButton variant="secondary" onClick={() => onArchive(project)}>
+          {project.archived ? (
+            <ArchiveRestore size={16} aria-hidden="true" />
+          ) : (
+            <Archive size={16} aria-hidden="true" />
+          )}
           {project.archived ? copy.restoreProject : copy.archiveProject}
         </ActionButton>
         <ActionButton variant="secondary" onClick={() => onExport(project)}>
+          <Download size={16} aria-hidden="true" />
           {copy.exportProject}
         </ActionButton>
         <ActionButton
@@ -128,6 +144,7 @@ export function ProjectManagementScreen({
             if (window.confirm(copy.confirmDeleteProject)) onDelete(project);
           }}
         >
+          <Trash2 size={16} aria-hidden="true" />
           {copy.deleteProject}
         </ActionButton>
       </div>
@@ -136,6 +153,7 @@ export function ProjectManagementScreen({
 
   const importControl = (
     <label className="file-button secondary">
+      <Upload size={16} aria-hidden="true" />
       {copy.importProject}
       <input
         type="file"
@@ -186,6 +204,7 @@ export function ProjectManagementScreen({
           </div>
           <div className="management-actions">
             <ActionButton onClick={() => setIsCreateOpen(true)}>
+              <Plus size={16} aria-hidden="true" />
               {copy.newProject}
             </ActionButton>
             {importControl}
@@ -243,6 +262,7 @@ export function ProjectManagementScreen({
                   setIsCreateOpen(false);
                 }}
               >
+                <Plus size={16} aria-hidden="true" />
                 {copy.create}
               </ActionButton>
               <ActionButton
