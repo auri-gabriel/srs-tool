@@ -11,7 +11,6 @@ import {
   createProjectDraft,
   createExampleProject,
   createRevision,
-  nextRequirementId,
   serializeMarkdown,
   validateProject,
   type Project,
@@ -22,6 +21,24 @@ import {
   type VerificationMethod,
   type VerificationStatus,
 } from '@srs/domain';
+import {
+  ProjectManagementScreen,
+  type ProjectManagementCopy,
+} from './features/projects/ProjectManagementScreen';
+import {
+  createLocalProject,
+  loadProjects,
+  saveProjects,
+  upsertProject,
+} from './features/projects/projectStore';
+import {
+  addReviewDecision as addReviewDecisionToProject,
+  addRuleWaiver,
+  addStakeholderNeed,
+  addVerificationRecord as addVerificationRecordToProject,
+  createRequirement,
+  updateRequirement as updateRequirementInProject,
+} from './features/editor/editorModel';
 import './styles.css';
 
 type Language = 'en' | 'pt-BR';
@@ -157,6 +174,20 @@ const translations = {
     version: 'Version',
     english: 'English',
     portuguese: 'Português (Brasil)',
+    projectManagement: 'Project management',
+    manageProjects: 'Manage your SRS projects before opening a workspace.',
+    newProject: 'New project',
+    createExampleProject: 'Create example project',
+    activeProjects: 'Active projects',
+    archivedProjects: 'Archived projects',
+    openProject: 'Open project',
+    projectArchived: 'Archived',
+    projectActive: 'Active',
+    noProjects:
+      'No active projects. Create a project or load the example project.',
+    projectRequirements: 'requirements',
+    projectRevisions: 'revisions',
+    backToProjects: 'Back to projects',
   },
   'pt-BR': {
     language: 'Idioma',
@@ -292,6 +323,21 @@ const translations = {
     version: 'Versão',
     english: 'English',
     portuguese: 'Português (Brasil)',
+    projectManagement: 'Gerenciamento de projetos',
+    manageProjects:
+      'Gerencie seus projetos de SRS antes de abrir um espaço de trabalho.',
+    newProject: 'Novo projeto',
+    createExampleProject: 'Criar projeto de exemplo',
+    activeProjects: 'Projetos ativos',
+    archivedProjects: 'Projetos arquivados',
+    openProject: 'Abrir projeto',
+    projectArchived: 'Arquivado',
+    projectActive: 'Ativo',
+    noProjects:
+      'Nenhum projeto ativo. Crie um projeto ou carregue o projeto de exemplo.',
+    projectRequirements: 'requisitos',
+    projectRevisions: 'versões',
+    backToProjects: 'Voltar aos projetos',
   },
 } as const;
 type TranslationKey = keyof typeof translations.en;
@@ -310,66 +356,13 @@ function useTranslation() {
   return context;
 }
 
-const storageKey = 'srs-authoring-project-v1';
-const blankRequirement = (project: Project): Requirement => ({
-  internalId: crypto.randomUUID(),
-  id: nextRequirementId(project.requirements),
-  title: '',
-  statement: '',
-  type: 'functional',
-  rationale: '',
-  source: '',
-  priority: 'must',
-  status: 'draft',
-  acceptanceCriteria: '',
-  verificationRecordIds: [],
-  needIds: [],
-  relatedRequirementIds: [],
-});
-
-function loadProject(): Project {
-  const fallback = createProjectDraft();
-  try {
-    const value: unknown = JSON.parse(
-      localStorage.getItem(storageKey) ?? 'null',
-    );
-    if (!value || typeof value !== 'object') return fallback;
-    const saved = value as Partial<Project>;
-    if (
-      typeof saved.title !== 'string' ||
-      !Array.isArray(saved.sections) ||
-      !Array.isArray(saved.requirements)
-    )
-      return fallback;
-    return {
-      ...fallback,
-      ...saved,
-      archived: saved.archived === true,
-      needs: Array.isArray(saved.needs) ? saved.needs : [],
-      verificationRecords: Array.isArray(saved.verificationRecords)
-        ? saved.verificationRecords
-        : [],
-      reviewDecisions: Array.isArray(saved.reviewDecisions)
-        ? saved.reviewDecisions
-        : [],
-      waivers: Array.isArray(saved.waivers) ? saved.waivers : [],
-      revisions: Array.isArray(saved.revisions) ? saved.revisions : [],
-      requirements: saved.requirements.map((requirement) => ({
-        internalId: requirement.internalId ?? `internal-${requirement.id}`,
-        ...requirement,
-        verificationRecordIds: Array.isArray(requirement.verificationRecordIds)
-          ? requirement.verificationRecordIds
-          : [],
-      })),
-    };
-  } catch {
-    return fallback;
-  }
-}
-
 function App() {
   const { language, setLanguage, t } = useTranslation();
-  const [project, setProject] = useState<Project>(loadProject);
+  const [projects, setProjects] = useState<readonly Project[]>(loadProjects);
+  const [isProjectOpen, setIsProjectOpen] = useState(false);
+  const [project, setProject] = useState<Project>(
+    () => projects[0] ?? createLocalProject(),
+  );
   const [view, setView] = useState<
     'overview' | 'requirements' | 'traceability' | 'reviews' | 'revisions'
   >('overview');
@@ -380,8 +373,13 @@ function App() {
     project.requirements.find(({ id }) => id === selectedId) ??
     project.requirements[0];
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(project));
-  }, [project]);
+    if (!isProjectOpen) return;
+    setProjects((current) => {
+      const nextProjects = upsertProject(current, project);
+      saveProjects(nextProjects);
+      return nextProjects;
+    });
+  }, [isProjectOpen, project]);
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
@@ -389,15 +387,12 @@ function App() {
     setProject((current) => ({ ...current, ...changes }));
   const updateRequirement = (changes: Partial<Requirement>) => {
     if (!selected) return;
-    setProject((current) => ({
-      ...current,
-      requirements: current.requirements.map((item) =>
-        item.id === selected.id ? { ...item, ...changes } : item,
-      ),
-    }));
+    setProject((current) =>
+      updateRequirementInProject(current, selected.id, changes),
+    );
   };
   const addRequirement = () => {
-    const requirement = blankRequirement(project);
+    const requirement = createRequirement(project);
     setProject((current) => ({
       ...current,
       requirements: [...current.requirements, requirement],
@@ -406,35 +401,17 @@ function App() {
     setView('requirements');
   };
   const addNeed = () => {
-    const id = `NEED-${String(project.needs.length + 1).padStart(3, '0')}`;
-    updateProject({
-      needs: [
-        ...project.needs,
-        { id, statement: t('newStakeholderNeed'), source: '' },
-      ],
-    });
+    setProject((current) =>
+      addStakeholderNeed(current, t('newStakeholderNeed')),
+    );
   };
   const addVerificationRecord = () => {
-    const record = {
-      id: `VER-${String(project.verificationRecords.length + 1).padStart(3, '0')}`,
-      title: t('newVerificationRecord'),
-      method: 'test' as const,
-      evidence: '',
-      status: 'planned' as const,
-    };
-    updateProject({
-      verificationRecords: [...project.verificationRecords, record],
-    });
+    setProject((current) =>
+      addVerificationRecordToProject(current, t('newVerificationRecord')),
+    );
   };
   const addReviewDecision = () => {
-    const decision = {
-      id: `REVIEW-${String(project.reviewDecisions.length + 1).padStart(3, '0')}`,
-      reviewer: '',
-      decision: 'needs-change' as const,
-      rationale: '',
-      createdAt: new Date().toISOString(),
-    };
-    updateProject({ reviewDecisions: [...project.reviewDecisions, decision] });
+    setProject((current) => addReviewDecisionToProject(current));
   };
   const addWaiver = (ruleId: string, location: string) => {
     if (
@@ -443,17 +420,9 @@ function App() {
       )
     )
       return;
-    updateProject({
-      waivers: [
-        ...project.waivers,
-        {
-          id: `WAIVER-${String(project.waivers.length + 1).padStart(3, '0')}`,
-          ruleId,
-          location,
-          rationale: 'Accepted by human review.',
-        },
-      ],
-    });
+    setProject((current) =>
+      addRuleWaiver(current, ruleId, location, 'Accepted by human review.'),
+    );
     setMessage(`${t('waived')}: ${ruleId} · ${location}.`);
   };
   const download = (content: string, filename: string, type: string) => {
@@ -479,6 +448,57 @@ function App() {
     setMessage(t('exampleLoaded'));
     setView('overview');
   };
+  const openProject = (nextProject: Project) => {
+    setProject(nextProject);
+    setSelectedId(undefined);
+    setIsProjectOpen(true);
+    setView('overview');
+  };
+  const createProject = () => openProject(createLocalProject());
+  const createExampleProjectFromManagement = () =>
+    openProject(createExampleProject());
+  const archiveProject = (target: Project) => {
+    const nextProjects = projects.map((item) =>
+      item.id === target.id ? { ...item, archived: !item.archived } : item,
+    );
+    setProjects(nextProjects);
+    saveProjects(nextProjects);
+    if (target.id === project.id) setIsProjectOpen(false);
+  };
+  const managementCopy: ProjectManagementCopy = {
+    eyebrow: t('projectManagement'),
+    title: t('projectManagement'),
+    description: t('manageProjects'),
+    newProject: t('newProject'),
+    exampleProject: t('createExampleProject'),
+    activeProjects: t('activeProjects'),
+    archivedProjects: t('archivedProjects'),
+    openProject: t('openProject'),
+    restoreProject: t('restoreProject'),
+    archiveProject: t('archiveProject'),
+    noProjects: t('noProjects'),
+    requirements: t('projectRequirements'),
+    revisions: t('projectRevisions'),
+    archived: t('projectArchived'),
+    active: t('projectActive'),
+    language: t('language'),
+    english: t('english'),
+    portuguese: t('portuguese'),
+  };
+  if (!isProjectOpen) {
+    return (
+      <ProjectManagementScreen
+        projects={projects}
+        copy={managementCopy}
+        language={language}
+        onLanguageChange={setLanguage}
+        onCreate={createProject}
+        onCreateExample={createExampleProjectFromManagement}
+        onOpen={openProject}
+        onArchive={archiveProject}
+      />
+    );
+  }
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -487,6 +507,9 @@ function App() {
           <h1>{project.title || 'Untitled SRS project'}</h1>
         </div>
         <div className="top-actions">
+          <button className="secondary" onClick={() => setIsProjectOpen(false)}>
+            {t('backToProjects')}
+          </button>
           <label className="language-control">
             {t('language')}
             <select

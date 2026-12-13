@@ -321,6 +321,106 @@ th {
 .empty-state {
   padding: 3rem;
 }
+.management-shell {
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+.management-header {
+  position: relative;
+  background: #dceff2;
+  border-radius: 1rem;
+  margin-bottom: 2rem;
+  padding: clamp(2rem, 6vw, 5rem);
+}
+.management-language {
+  justify-content: flex-end;
+  margin-left: auto;
+  position: absolute;
+  right: 2rem;
+  top: 2rem;
+}
+.management-header h1 {
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  margin: 0.35rem 0 0;
+  max-width: 760px;
+}
+.management-header > p:not(.eyebrow) {
+  color: #41515e;
+  font-size: 1.1rem;
+  max-width: 620px;
+}
+.management-actions,
+.project-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.project-list-section {
+  margin-bottom: 2rem;
+}
+.project-list-section > .section-heading h2 {
+  margin: 0;
+}
+.project-list-section > .section-heading > span {
+  background: #e7f0f2;
+  border-radius: 99px;
+  color: #14566b;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.6rem;
+}
+.project-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.project-card {
+  background: #fff;
+  border: 1px solid #dce4e8;
+  border-radius: 0.75rem;
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+.project-card-heading {
+  align-items: start;
+  display: flex;
+  gap: 0.8rem;
+  justify-content: space-between;
+}
+.project-card h3 {
+  margin: 0.25rem 0 0;
+}
+.project-card > p {
+  color: #52606d;
+  margin: 0;
+  min-height: 3rem;
+}
+.project-card-id {
+  color: #687985;
+  font-size: 0.7rem;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-card-meta {
+  color: #687985;
+  display: flex;
+  font-size: 0.82rem;
+  gap: 1rem;
+}
+.empty-management-state {
+  background: #fff;
+  border: 1px dashed #b9c7ce;
+  border-radius: 0.75rem;
+  color: #687985;
+  padding: 2rem;
+}
+.archived-projects {
+  opacity: 0.82;
+}
 .section-list,
 .verification-row,
 .review-row {
@@ -375,6 +475,12 @@ th {
   margin-top: 0.7rem;
 }
 @media (max-width: 800px) {
+  .management-shell {
+    padding: 1rem;
+  }
+  .management-language {
+    position: static;
+  }
   .app-shell {
     padding: 1rem;
   }
@@ -407,6 +513,10 @@ th {
   }
   .top-actions {
     flex-wrap: wrap;
+  }
+  .management-actions,
+  .project-card-actions {
+    width: 100%;
   }
   .inline-row {
     grid-template-columns: 1fr;
