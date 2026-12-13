@@ -188,6 +188,42 @@ const translations = {
     projectRequirements: 'requirements',
     projectRevisions: 'revisions',
     backToProjects: 'Back to projects',
+    help: 'Help',
+    helpTitle: 'A practical guide to writing an SRS',
+    helpIntro:
+      'An SRS explains what a system must do and how people will verify it. Write one requirement per clear obligation.',
+    helpWorkflow: 'Suggested workflow',
+    helpStepOne: '1. Describe the project scope and stakeholders.',
+    helpStepTwo: '2. Record stakeholder needs before writing requirements.',
+    helpStepThree:
+      '3. Write requirements with a source, acceptance criteria, and verification method.',
+    helpStepFour: '4. Review findings, resolve gaps, and save a revision.',
+    goodRequirement: 'Good requirement',
+    goodRequirementExample:
+      'The system shall preserve project changes after the browser is reloaded.',
+    goodRequirementExplanation:
+      'A good requirement identifies one obligation that a reviewer can observe and verify.',
+    requirementTips: 'Writing tips',
+    tipOne: 'Use “shall” for a mandatory system obligation.',
+    tipTwo: 'Use one obligation per requirement.',
+    tipThree:
+      'Use observable and testable words. Avoid “fast”, “easy”, or “user-friendly” without a measure.',
+    tipFour: 'Record why the requirement exists in the rationale field.',
+    requirementManagement: 'Requirement management',
+    requirementManagementHelp:
+      'Search, filter, and open a requirement from the register. Use the editor after selecting a row.',
+    searchRequirements: 'Search requirements',
+    searchPlaceholder: 'FR-001 or traceability',
+    filterStatus: 'Filter by status',
+    filterType: 'Filter by type',
+    allStatuses: 'All statuses',
+    allTypes: 'All types',
+    allVerification: 'All verification states',
+    missingVerificationFilter: 'Missing verification',
+    showingRequirements: 'Showing',
+    ofRequirements: 'of',
+    noMatchingRequirements: 'No requirements match the current filters.',
+    editRequirement: 'Edit',
   },
   'pt-BR': {
     language: 'Idioma',
@@ -338,6 +374,43 @@ const translations = {
     projectRequirements: 'requisitos',
     projectRevisions: 'versões',
     backToProjects: 'Voltar aos projetos',
+    help: 'Ajuda',
+    helpTitle: 'Um guia prático para escrever uma SRS',
+    helpIntro:
+      'Uma SRS explica o que um sistema deve fazer e como as pessoas verificarão isso. Escreva um requisito para cada obrigação clara.',
+    helpWorkflow: 'Fluxo sugerido',
+    helpStepOne: '1. Descreva o escopo do projeto e as partes interessadas.',
+    helpStepTwo: '2. Registre as necessidades antes de escrever os requisitos.',
+    helpStepThree:
+      '3. Escreva requisitos com fonte, critérios de aceitação e método de verificação.',
+    helpStepFour:
+      '4. Revise os achados, resolva as lacunas e salve uma versão.',
+    goodRequirement: 'Bom requisito',
+    goodRequirementExample:
+      'O sistema deve preservar as alterações do projeto após o recarregamento do navegador.',
+    goodRequirementExplanation:
+      'Um bom requisito identifica uma obrigação que um revisor pode observar e verificar.',
+    requirementTips: 'Dicas de escrita',
+    tipOne: 'Use “deve” para uma obrigação obrigatória do sistema.',
+    tipTwo: 'Use uma obrigação por requisito.',
+    tipThree:
+      'Use palavras observáveis e testáveis. Evite “rápido”, “fácil” ou “intuitivo” sem uma medida.',
+    tipFour: 'Registre por que o requisito existe no campo de justificativa.',
+    requirementManagement: 'Gerenciamento de requisitos',
+    requirementManagementHelp:
+      'Pesquise, filtre e abra um requisito no registro. Use o editor depois de selecionar uma linha.',
+    searchRequirements: 'Pesquisar requisitos',
+    searchPlaceholder: 'FR-001 ou rastreabilidade',
+    filterStatus: 'Filtrar por status',
+    filterType: 'Filtrar por tipo',
+    allStatuses: 'Todos os status',
+    allTypes: 'Todos os tipos',
+    allVerification: 'Todos os estados de verificação',
+    missingVerificationFilter: 'Sem verificação',
+    showingRequirements: 'Exibindo',
+    ofRequirements: 'de',
+    noMatchingRequirements: 'Nenhum requisito corresponde aos filtros atuais.',
+    editRequirement: 'Editar',
   },
 } as const;
 type TranslationKey = keyof typeof translations.en;
@@ -364,7 +437,12 @@ function App() {
     () => projects[0] ?? createLocalProject(),
   );
   const [view, setView] = useState<
-    'overview' | 'requirements' | 'traceability' | 'reviews' | 'revisions'
+    | 'overview'
+    | 'requirements'
+    | 'traceability'
+    | 'reviews'
+    | 'revisions'
+    | 'help'
   >('overview');
   const [selectedId, setSelectedId] = useState<string>();
   const [message, setMessage] = useState(t('changesSaved'));
@@ -442,12 +520,6 @@ function App() {
     setMessage(`${t('saved')} ${revision.label}.`);
     setView('revisions');
   };
-  const loadExample = () => {
-    setProject(createExampleProject());
-    setSelectedId(undefined);
-    setMessage(t('exampleLoaded'));
-    setView('overview');
-  };
   const openProject = (nextProject: Project) => {
     setProject(nextProject);
     setSelectedId(undefined);
@@ -521,9 +593,6 @@ function App() {
               <option value="pt-BR">{t('portuguese')}</option>
             </select>
           </label>
-          <button className="secondary" onClick={loadExample}>
-            {t('exampleProject')}
-          </button>
           <button
             className="secondary"
             onClick={() =>
@@ -549,6 +618,7 @@ function App() {
               'traceability',
               'reviews',
               'revisions',
+              'help',
             ] as const
           ).map((item) => (
             <button
@@ -611,6 +681,7 @@ function App() {
           {view === 'revisions' && (
             <Revisions project={project} download={download} />
           )}
+          {view === 'help' && <Help />}
         </main>
       </div>
     </div>
@@ -829,37 +900,138 @@ function Requirements({
   update: (changes: Partial<Requirement>) => void;
 }) {
   const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const [verificationFilter, setVerificationFilter] = useState('');
+  const filteredRequirements = project.requirements.filter((item) => {
+    const searchText =
+      `${item.id} ${item.title} ${item.statement}`.toLowerCase();
+    const matchesQuery = searchText.includes(query.trim().toLowerCase());
+    const matchesStatus = !statusFilter || item.status === statusFilter;
+    const matchesType = !typeFilter || item.type === typeFilter;
+    const matchesVerification =
+      !verificationFilter ||
+      (verificationFilter === 'missing'
+        ? !item.verificationMethod
+        : Boolean(item.verificationMethod));
+    return matchesQuery && matchesStatus && matchesType && matchesVerification;
+  });
   return (
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">{t('requirementRegister')}</p>
+          <p className="eyebrow">{t('requirementManagement')}</p>
           <h2>{t('verifiableRequirements')}</h2>
         </div>
         <button onClick={add}>{t('addRequirement')}</button>
       </div>
+      <section className="panel requirement-management-panel">
+        <p className="muted">{t('requirementManagementHelp')}</p>
+        <div className="requirement-filters">
+          <label>
+            {t('searchRequirements')}
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('searchPlaceholder')}
+            />
+          </label>
+          <label>
+            {t('filterStatus')}
+            <select
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+            >
+              <option value="">{t('allStatuses')}</option>
+              <option value="draft">{t('draft')}</option>
+              <option value="review">{t('review')}</option>
+              <option value="approved">{t('approved')}</option>
+              <option value="rejected">{t('rejected')}</option>
+            </select>
+          </label>
+          <label>
+            {t('filterType')}
+            <select
+              value={typeFilter}
+              onChange={(event) => setTypeFilter(event.target.value)}
+            >
+              <option value="">{t('allTypes')}</option>
+              <option value="functional">{t('functional')}</option>
+              <option value="quality">{t('quality')}</option>
+              <option value="constraint">{t('constraint')}</option>
+            </select>
+          </label>
+          <label>
+            {t('verification')}
+            <select
+              value={verificationFilter}
+              onChange={(event) => setVerificationFilter(event.target.value)}
+            >
+              <option value="">{t('allVerification')}</option>
+              <option value="missing">{t('missingVerificationFilter')}</option>
+              <option value="assigned">{t('verification')}</option>
+            </select>
+          </label>
+        </div>
+        <p className="filter-summary">
+          {t('showingRequirements')} {filteredRequirements.length}{' '}
+          {t('ofRequirements')} {project.requirements.length}
+        </p>
+        {filteredRequirements.length === 0 ? (
+          <p className="empty-management-state">
+            {project.requirements.length
+              ? t('noMatchingRequirements')
+              : t('noRequirements')}
+          </p>
+        ) : (
+          <div className="table-wrap">
+            <table className="requirement-table">
+              <thead>
+                <tr>
+                  <th>{t('requirement')}</th>
+                  <th>{t('title')}</th>
+                  <th>{t('type')}</th>
+                  <th>{t('priority')}</th>
+                  <th>{t('status')}</th>
+                  <th>{t('verification')}</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRequirements.map((item) => (
+                  <tr
+                    className={
+                      selected?.id === item.id ? 'selected-table-row' : ''
+                    }
+                    key={item.id}
+                  >
+                    <th>{item.id}</th>
+                    <td>{item.title || 'Untitled requirement'}</td>
+                    <td>{t(item.type)}</td>
+                    <td>{t(item.priority)}</td>
+                    <td>{t(item.status)}</td>
+                    <td>
+                      {item.verificationMethod
+                        ? t(item.verificationMethod)
+                        : t('missingVerificationFilter')}
+                    </td>
+                    <td>
+                      <button
+                        className="small-button secondary"
+                        onClick={() => select(item.id)}
+                      >
+                        {t('editRequirement')}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
       <div className="requirements-layout">
-        <section className="requirement-list" aria-label={t('requirements')}>
-          {project.requirements.length === 0 ? (
-            <p className="muted">{t('noRequirements')}</p>
-          ) : (
-            project.requirements.map((item) => (
-              <button
-                className={
-                  selected?.id === item.id
-                    ? 'requirement-row selected'
-                    : 'requirement-row'
-                }
-                key={item.id}
-                onClick={() => select(item.id)}
-              >
-                <strong>{item.id}</strong>
-                <span>{item.title || 'Untitled requirement'}</span>
-                <small>{item.status}</small>
-              </button>
-            ))
-          )}
-        </section>
         {selected ? (
           <RequirementForm
             requirement={selected}
@@ -1440,6 +1612,48 @@ function Revisions({
             </div>
           ))
         )}
+      </section>
+    </>
+  );
+}
+
+function Help() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">{t('help')}</p>
+          <h2>{t('helpTitle')}</h2>
+        </div>
+      </div>
+      <section className="panel help-introduction">
+        <p>{t('helpIntro')}</p>
+      </section>
+      <div className="help-grid">
+        <section className="panel">
+          <h3>{t('helpWorkflow')}</h3>
+          <ol>
+            <li>{t('helpStepOne')}</li>
+            <li>{t('helpStepTwo')}</li>
+            <li>{t('helpStepThree')}</li>
+            <li>{t('helpStepFour')}</li>
+          </ol>
+        </section>
+        <section className="panel">
+          <h3>{t('goodRequirement')}</h3>
+          <p className="good-example">{t('goodRequirementExample')}</p>
+          <p className="muted">{t('goodRequirementExplanation')}</p>
+        </section>
+      </div>
+      <section className="panel">
+        <h3>{t('requirementTips')}</h3>
+        <ul>
+          <li>{t('tipOne')}</li>
+          <li>{t('tipTwo')}</li>
+          <li>{t('tipThree')}</li>
+          <li>{t('tipFour')}</li>
+        </ul>
       </section>
     </>
   );

@@ -285,6 +285,57 @@ select[multiple] {
   color: #687985;
   margin: 0.2rem 0 0;
 }
+.requirement-management-panel {
+  margin-bottom: 1rem;
+}
+.requirement-filters {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  margin-top: 1rem;
+}
+.filter-summary {
+  color: #687985;
+  font-size: 0.85rem;
+  margin: 1rem 0;
+}
+.requirement-table th,
+.requirement-table td {
+  vertical-align: middle;
+}
+.requirement-table th:first-child {
+  white-space: nowrap;
+}
+.selected-table-row {
+  background: #e8edf9;
+}
+.help-introduction {
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+.help-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr 1fr;
+}
+.help-grid ol,
+.help-grid ul,
+.panel > ul,
+.panel > ol {
+  display: grid;
+  gap: 0.8rem;
+  line-height: 1.5;
+  padding-left: 1.25rem;
+}
+.good-example {
+  border-left: 4px solid var(--brand-blue);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 1rem;
+}
 .success {
   background: #e9f4ed;
   color: #27734b;
@@ -519,6 +570,10 @@ th {
     width: 100%;
   }
   .inline-row {
+    grid-template-columns: 1fr;
+  }
+  .requirement-filters,
+  .help-grid {
     grid-template-columns: 1fr;
   }
   .section-editor,
