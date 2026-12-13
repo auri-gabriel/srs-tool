@@ -10,7 +10,7 @@ import { Revisions } from '../features/revisions/Revisions';
 import { Reviews } from '../features/reviews/Reviews';
 import { Traceability } from '../features/traceability/Traceability';
 import { type Language } from '../shared/i18n';
-import { ActionButton } from '../shared/ui';
+import { ActionButton, FieldHelpButton } from '../shared/ui';
 import { type AppController } from './appController';
 
 export function AppShell({ controller }: { controller: AppController }) {
@@ -97,17 +97,26 @@ export function AppShell({ controller }: { controller: AppController }) {
           </div>
         </div>
         <div className="topbar-actions">
-          <label className="language-control">
-            {t('language')}
-            <select
-              value={language}
-              onChange={(event) => setLanguage(event.target.value as Language)}
-              aria-label={t('language')}
-            >
-              <option value="en">{t('english')}</option>
-              <option value="pt-BR">{t('portuguese')}</option>
-            </select>
-          </label>
+          <div className="form-control-with-help topbar-language-control">
+            <label className="language-control">
+              {t('language')}
+              <select
+                value={language}
+                onChange={(event) =>
+                  setLanguage(event.target.value as Language)
+                }
+                aria-label={t('language')}
+              >
+                <option value="en">{t('english')}</option>
+                <option value="pt-BR">{t('portuguese')}</option>
+              </select>
+            </label>
+            <FieldHelpButton
+              label={t('language')}
+              help={t('helpLanguage')}
+              closeLabel={t('closeHelp')}
+            />
+          </div>
         </div>
       </header>
       {isExportReviewOpen && (

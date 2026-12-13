@@ -6,7 +6,7 @@ import type {
 } from '@srs/domain';
 import { useState } from 'react';
 import type { RequirementField } from './requirementFields';
-import { ActionButton, PageHeader } from '../../shared/ui';
+import { ActionButton, FieldLabel, PageHeader } from '../../shared/ui';
 export type { RequirementField } from './requirementFields';
 
 type RequirementTranslationKey =
@@ -83,7 +83,8 @@ type RequirementTranslationKey =
   | 'helpRationale'
   | 'helpStakeholderNeeds'
   | 'helpRelatedRequirements'
-  | 'helpVerificationRecords';
+  | 'helpVerificationRecords'
+  | 'closeHelp';
 
 export type RequirementCopy = (key: RequirementTranslationKey) => string;
 
@@ -344,28 +345,6 @@ function RequirementEditor({
   );
 }
 
-function FieldLabel({
-  label,
-  help,
-}: {
-  readonly label: string;
-  readonly help: string;
-}) {
-  return (
-    <span className="field-label">
-      {label}
-      <button
-        type="button"
-        className="field-help"
-        title={help}
-        aria-label={`${label}: ${help}`}
-      >
-        ?
-      </button>
-    </span>
-  );
-}
-
 function RequirementForm({
   requirement,
   project,
@@ -389,7 +368,11 @@ function RequirementForm({
         <span className="status-pill">{requirement.status}</span>
       </div>
       <label>
-        <FieldLabel label={copy('title')} help={copy('helpRequirementTitle')} />
+        <FieldLabel
+          label={copy('title')}
+          help={copy('helpRequirementTitle')}
+          closeLabel={copy('closeHelp')}
+        />
         <input
           autoFocus={focusField === 'title'}
           value={requirement.title}
@@ -397,7 +380,11 @@ function RequirementForm({
         />
       </label>
       <label>
-        <FieldLabel label={copy('statement')} help={copy('helpStatement')} />
+        <FieldLabel
+          label={copy('statement')}
+          help={copy('helpStatement')}
+          closeLabel={copy('closeHelp')}
+        />
         <textarea
           autoFocus={focusField === 'statement'}
           rows={5}
@@ -408,7 +395,11 @@ function RequirementForm({
       </label>
       <div className="two-col">
         <label>
-          <FieldLabel label={copy('type')} help={copy('helpType')} />
+          <FieldLabel
+            label={copy('type')}
+            help={copy('helpType')}
+            closeLabel={copy('closeHelp')}
+          />
           <select
             value={requirement.type}
             onChange={(event) =>
@@ -421,7 +412,11 @@ function RequirementForm({
           </select>
         </label>
         <label>
-          <FieldLabel label={copy('priority')} help={copy('helpPriority')} />
+          <FieldLabel
+            label={copy('priority')}
+            help={copy('helpPriority')}
+            closeLabel={copy('closeHelp')}
+          />
           <select
             value={requirement.priority}
             onChange={(event) =>
@@ -436,7 +431,11 @@ function RequirementForm({
           </select>
         </label>
         <label>
-          <FieldLabel label={copy('status')} help={copy('helpStatus')} />
+          <FieldLabel
+            label={copy('status')}
+            help={copy('helpStatus')}
+            closeLabel={copy('closeHelp')}
+          />
           <select
             value={requirement.status}
             onChange={(event) =>
@@ -453,6 +452,7 @@ function RequirementForm({
           <FieldLabel
             label={copy('verification')}
             help={copy('helpVerification')}
+            closeLabel={copy('closeHelp')}
           />
           <select
             autoFocus={focusField === 'verificationMethod'}
@@ -473,7 +473,11 @@ function RequirementForm({
         </label>
       </div>
       <label>
-        <FieldLabel label={copy('source')} help={copy('helpSource')} />
+        <FieldLabel
+          label={copy('source')}
+          help={copy('helpSource')}
+          closeLabel={copy('closeHelp')}
+        />
         <input
           autoFocus={focusField === 'source'}
           value={requirement.source}
@@ -485,6 +489,7 @@ function RequirementForm({
         <FieldLabel
           label={copy('acceptanceCriteria')}
           help={copy('helpAcceptanceCriteria')}
+          closeLabel={copy('closeHelp')}
         />
         <textarea
           autoFocus={focusField === 'acceptanceCriteria'}
@@ -496,7 +501,11 @@ function RequirementForm({
         />
       </label>
       <label>
-        <FieldLabel label={copy('rationale')} help={copy('helpRationale')} />
+        <FieldLabel
+          label={copy('rationale')}
+          help={copy('helpRationale')}
+          closeLabel={copy('closeHelp')}
+        />
         <textarea
           rows={2}
           value={requirement.rationale}
@@ -507,6 +516,7 @@ function RequirementForm({
         <FieldLabel
           label={copy('stakeholderNeeds')}
           help={copy('helpStakeholderNeeds')}
+          closeLabel={copy('closeHelp')}
         />
         <select
           multiple
@@ -531,6 +541,7 @@ function RequirementForm({
         <FieldLabel
           label={copy('relatedRequirements')}
           help={copy('helpRelatedRequirements')}
+          closeLabel={copy('closeHelp')}
         />
         <select
           autoFocus={focusField === 'relatedRequirementIds'}
@@ -557,6 +568,7 @@ function RequirementForm({
         <FieldLabel
           label={copy('verificationRecords')}
           help={copy('helpVerificationRecords')}
+          closeLabel={copy('closeHelp')}
         />
         <select
           multiple

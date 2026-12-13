@@ -227,6 +227,8 @@ export function useAppController() {
     language: t('language'),
     english: t('english'),
     portuguese: t('portuguese'),
+    helpLanguage: t('helpLanguage'),
+    closeHelp: t('closeHelp'),
   };
 
   return {

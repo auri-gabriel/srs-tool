@@ -1,4 +1,10 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import {
+  useId,
+  useState,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 
 export function PageHeader({
   eyebrow,
@@ -33,5 +39,79 @@ export function ActionButton({
         .filter(Boolean)
         .join(' ')}
     />
+  );
+}
+
+export function FieldLabel({
+  label,
+  help,
+  closeLabel,
+}: {
+  readonly label: string;
+  readonly help: string;
+  readonly closeLabel: string;
+}) {
+  return (
+    <span className="field-label">
+      {label}
+      <FieldHelpButton label={label} help={help} closeLabel={closeLabel} />
+    </span>
+  );
+}
+
+export function FieldHelpButton({
+  label,
+  help,
+  closeLabel,
+}: {
+  readonly label: string;
+  readonly help: string;
+  readonly closeLabel: string;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const titleId = useId();
+
+  return (
+    <>
+      <button
+        type="button"
+        className="field-help"
+        aria-label={`${label}: ${help}`}
+        onClick={() => setIsOpen(true)}
+      >
+        ?
+      </button>
+      {isOpen &&
+        createPortal(
+          <div
+            className="dialog-backdrop"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setIsOpen(false);
+            }}
+          >
+            <section
+              className="panel field-help-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={titleId}
+            >
+              <p className="eyebrow">{label}</p>
+              <h2 id={titleId}>{label}</h2>
+              <p>{help}</p>
+              <div className="dialog-actions">
+                <ActionButton
+                  variant="secondary"
+                  onClick={() => setIsOpen(false)}
+                  autoFocus
+                >
+                  {closeLabel}
+                </ActionButton>
+              </div>
+            </section>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }

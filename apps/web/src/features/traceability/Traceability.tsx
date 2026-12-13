@@ -6,7 +6,7 @@ import {
 } from '@srs/domain';
 import { useTranslation, type Translation } from '../../shared/i18n';
 import type { RequirementField } from '../requirements/requirementFields';
-import { ActionButton, PageHeader } from '../../shared/ui';
+import { ActionButton, FieldHelpButton, PageHeader } from '../../shared/ui';
 
 function localizedFindingMessage(
   finding: ReturnType<typeof validateProject>[number],
@@ -144,64 +144,87 @@ export function Traceability({
           project.verificationRecords.map((record, index) => (
             <div className="verification-row" key={record.id}>
               <strong>{record.id}</strong>
-              <input
-                aria-label={`${t('verificationTitleField')} ${index + 1}`}
-                value={record.title}
-                onChange={(event) =>
-                  updateProject({
-                    verificationRecords: project.verificationRecords.map(
-                      (item) =>
-                        item.id === record.id
-                          ? { ...item, title: event.target.value }
-                          : item,
-                    ),
-                  })
-                }
-              />
-              <select
-                aria-label={`${t('verificationMethodField')} ${index + 1}`}
-                value={record.method}
-                onChange={(event) =>
-                  updateProject({
-                    verificationRecords: project.verificationRecords.map(
-                      (item) =>
-                        item.id === record.id
-                          ? {
-                              ...item,
-                              method: event.target.value as VerificationMethod,
-                            }
-                          : item,
-                    ),
-                  })
-                }
-              >
-                <option value="test">{t('test')}</option>
-                <option value="inspection">{t('inspection')}</option>
-                <option value="analysis">{t('analysis')}</option>
-                <option value="demonstration">{t('demonstration')}</option>
-              </select>
-              <select
-                aria-label={`${t('verificationStatusField')} ${index + 1}`}
-                value={record.status}
-                onChange={(event) =>
-                  updateProject({
-                    verificationRecords: project.verificationRecords.map(
-                      (item) =>
-                        item.id === record.id
-                          ? {
-                              ...item,
-                              status: event.target.value as VerificationStatus,
-                            }
-                          : item,
-                    ),
-                  })
-                }
-              >
-                <option value="planned">{t('planned')}</option>
-                <option value="passed">{t('passed')}</option>
-                <option value="failed">{t('failed')}</option>
-                <option value="blocked">{t('blocked')}</option>
-              </select>
+              <div className="form-control-with-help">
+                <input
+                  aria-label={`${t('verificationTitleField')} ${index + 1}`}
+                  value={record.title}
+                  onChange={(event) =>
+                    updateProject({
+                      verificationRecords: project.verificationRecords.map(
+                        (item) =>
+                          item.id === record.id
+                            ? { ...item, title: event.target.value }
+                            : item,
+                      ),
+                    })
+                  }
+                />
+                <FieldHelpButton
+                  label={t('verificationTitleField')}
+                  help={t('helpVerificationTitle')}
+                  closeLabel={t('closeHelp')}
+                />
+              </div>
+              <div className="form-control-with-help">
+                <select
+                  aria-label={`${t('verificationMethodField')} ${index + 1}`}
+                  value={record.method}
+                  onChange={(event) =>
+                    updateProject({
+                      verificationRecords: project.verificationRecords.map(
+                        (item) =>
+                          item.id === record.id
+                            ? {
+                                ...item,
+                                method: event.target
+                                  .value as VerificationMethod,
+                              }
+                            : item,
+                      ),
+                    })
+                  }
+                >
+                  <option value="test">{t('test')}</option>
+                  <option value="inspection">{t('inspection')}</option>
+                  <option value="analysis">{t('analysis')}</option>
+                  <option value="demonstration">{t('demonstration')}</option>
+                </select>
+                <FieldHelpButton
+                  label={t('verificationMethodField')}
+                  help={t('helpVerificationMethod')}
+                  closeLabel={t('closeHelp')}
+                />
+              </div>
+              <div className="form-control-with-help">
+                <select
+                  aria-label={`${t('verificationStatusField')} ${index + 1}`}
+                  value={record.status}
+                  onChange={(event) =>
+                    updateProject({
+                      verificationRecords: project.verificationRecords.map(
+                        (item) =>
+                          item.id === record.id
+                            ? {
+                                ...item,
+                                status: event.target
+                                  .value as VerificationStatus,
+                              }
+                            : item,
+                      ),
+                    })
+                  }
+                >
+                  <option value="planned">{t('planned')}</option>
+                  <option value="passed">{t('passed')}</option>
+                  <option value="failed">{t('failed')}</option>
+                  <option value="blocked">{t('blocked')}</option>
+                </select>
+                <FieldHelpButton
+                  label={t('verificationStatusField')}
+                  help={t('helpVerificationStatus')}
+                  closeLabel={t('closeHelp')}
+                />
+              </div>
             </div>
           ))
         )}

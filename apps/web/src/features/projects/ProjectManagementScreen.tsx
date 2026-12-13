@@ -1,5 +1,5 @@
 import type { Project } from '@srs/domain';
-import { ActionButton } from '../../shared/ui';
+import { ActionButton, FieldHelpButton } from '../../shared/ui';
 
 export type ProjectManagementCopy = {
   readonly eyebrow: string;
@@ -26,6 +26,8 @@ export type ProjectManagementCopy = {
   readonly language: string;
   readonly english: string;
   readonly portuguese: string;
+  readonly helpLanguage: string;
+  readonly closeHelp: string;
 };
 
 type ProjectManagementScreenProps = {
@@ -118,19 +120,26 @@ export function ProjectManagementScreen({
           <h1>{copy.title}</h1>
           <p>{copy.description}</p>
         </div>
-        <label className="language-control">
-          {copy.language}
-          <select
-            value={language}
-            onChange={(event) =>
-              onLanguageChange(event.target.value as 'en' | 'pt-BR')
-            }
-            aria-label={copy.language}
-          >
-            <option value="en">{copy.english}</option>
-            <option value="pt-BR">{copy.portuguese}</option>
-          </select>
-        </label>
+        <div className="form-control-with-help management-language-control">
+          <label className="language-control">
+            {copy.language}
+            <select
+              value={language}
+              onChange={(event) =>
+                onLanguageChange(event.target.value as 'en' | 'pt-BR')
+              }
+              aria-label={copy.language}
+            >
+              <option value="en">{copy.english}</option>
+              <option value="pt-BR">{copy.portuguese}</option>
+            </select>
+          </label>
+          <FieldHelpButton
+            label={copy.language}
+            help={copy.helpLanguage}
+            closeLabel={copy.closeHelp}
+          />
+        </div>
       </header>
       <div className="project-management-content">
         <section className="project-management-toolbar">

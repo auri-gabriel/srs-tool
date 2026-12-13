@@ -27,6 +27,7 @@ Acceptance criteria:
 - Changing a requirement type assigns the matching identifier prefix and updates traceability references.
 - Requirement editing supports confirmed deletion with traceability cleanup.
 - Requirement forms provide contextual help controls for each input.
+- Every authoring form provides a reusable help button that opens a modal with field guidance.
 - Validation findings provide actions that open the affected requirement field.
 - The example project includes the form-help, Simplified Technical English, and validation quick-fix requirements.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
@@ -51,6 +52,7 @@ Completed cycles:
 11. Added contextual form help and traceability quick-fix navigation.
 12. Added export review findings before Markdown download.
 13. Corrected requirement type changes and added the revised requirements to the example project.
+14. Added reusable modal help to project, overview, requirement, review, and traceability forms.
 
 Next milestones:
 

@@ -1,6 +1,11 @@
 import type { Project } from '@srs/domain';
 import { useTranslation } from '../../shared/i18n';
-import { ActionButton, PageHeader } from '../../shared/ui';
+import {
+  ActionButton,
+  FieldHelpButton,
+  FieldLabel,
+  PageHeader,
+} from '../../shared/ui';
 
 export function Overview({
   project,
@@ -21,14 +26,22 @@ export function Overview({
       />
       <section className="panel form-grid">
         <label>
-          {t('projectTitle')}
+          <FieldLabel
+            label={t('projectTitle')}
+            help={t('helpProjectTitle')}
+            closeLabel={t('closeHelp')}
+          />
           <input
             value={project.title}
             onChange={(event) => updateProject({ title: event.target.value })}
           />
         </label>
         <label>
-          {t('scope')}
+          <FieldLabel
+            label={t('scope')}
+            help={t('helpScope')}
+            closeLabel={t('closeHelp')}
+          />
           <textarea
             rows={4}
             value={project.scope}
@@ -37,7 +50,11 @@ export function Overview({
           />
         </label>
         <label>
-          {t('stakeholders')}
+          <FieldLabel
+            label={t('stakeholders')}
+            help={t('helpStakeholders')}
+            closeLabel={t('closeHelp')}
+          />
           <textarea
             rows={4}
             value={project.stakeholders.join('\n')}
@@ -53,7 +70,11 @@ export function Overview({
           />
         </label>
         <label>
-          {t('glossary')}
+          <FieldLabel
+            label={t('glossary')}
+            help={t('helpGlossary')}
+            closeLabel={t('closeHelp')}
+          />
           <textarea
             rows={4}
             value={project.glossary.join('\n')}
@@ -85,33 +106,47 @@ export function Overview({
           project.needs.map((need, index) => (
             <div className="inline-row" key={need.id}>
               <strong>{need.id}</strong>
-              <input
-                aria-label={`${t('needStatementField')} ${index + 1}`}
-                value={need.statement}
-                onChange={(event) =>
-                  updateProject({
-                    needs: project.needs.map((item) =>
-                      item.id === need.id
-                        ? { ...item, statement: event.target.value }
-                        : item,
-                    ),
-                  })
-                }
-              />
-              <input
-                aria-label={`${t('needSourceField')} ${index + 1}`}
-                value={need.source}
-                placeholder={t('source')}
-                onChange={(event) =>
-                  updateProject({
-                    needs: project.needs.map((item) =>
-                      item.id === need.id
-                        ? { ...item, source: event.target.value }
-                        : item,
-                    ),
-                  })
-                }
-              />
+              <div className="form-control-with-help">
+                <input
+                  aria-label={`${t('needStatementField')} ${index + 1}`}
+                  value={need.statement}
+                  onChange={(event) =>
+                    updateProject({
+                      needs: project.needs.map((item) =>
+                        item.id === need.id
+                          ? { ...item, statement: event.target.value }
+                          : item,
+                      ),
+                    })
+                  }
+                />
+                <FieldHelpButton
+                  label={t('needStatementField')}
+                  help={t('helpNeedStatement')}
+                  closeLabel={t('closeHelp')}
+                />
+              </div>
+              <div className="form-control-with-help">
+                <input
+                  aria-label={`${t('needSourceField')} ${index + 1}`}
+                  value={need.source}
+                  placeholder={t('source')}
+                  onChange={(event) =>
+                    updateProject({
+                      needs: project.needs.map((item) =>
+                        item.id === need.id
+                          ? { ...item, source: event.target.value }
+                          : item,
+                      ),
+                    })
+                  }
+                />
+                <FieldHelpButton
+                  label={t('needSourceField')}
+                  help={t('helpNeedSource')}
+                  closeLabel={t('closeHelp')}
+                />
+              </div>
             </div>
           ))
         )}
@@ -129,34 +164,48 @@ export function Overview({
             .map((section, index) => (
               <div className="section-editor" key={section.id}>
                 <strong>{index + 1}</strong>
-                <input
-                  aria-label={`${t('sectionTitleField')} ${index + 1}`}
-                  value={section.title}
-                  onChange={(event) =>
-                    updateProject({
-                      sections: project.sections.map((item) =>
-                        item.id === section.id
-                          ? { ...item, title: event.target.value }
-                          : item,
-                      ),
-                    })
-                  }
-                />
-                <textarea
-                  aria-label={`${t('sectionDescriptionField')} ${index + 1}`}
-                  rows={2}
-                  value={section.description}
-                  placeholder={t('sectionPurpose')}
-                  onChange={(event) =>
-                    updateProject({
-                      sections: project.sections.map((item) =>
-                        item.id === section.id
-                          ? { ...item, description: event.target.value }
-                          : item,
-                      ),
-                    })
-                  }
-                />
+                <div className="form-control-with-help">
+                  <input
+                    aria-label={`${t('sectionTitleField')} ${index + 1}`}
+                    value={section.title}
+                    onChange={(event) =>
+                      updateProject({
+                        sections: project.sections.map((item) =>
+                          item.id === section.id
+                            ? { ...item, title: event.target.value }
+                            : item,
+                        ),
+                      })
+                    }
+                  />
+                  <FieldHelpButton
+                    label={t('sectionTitleField')}
+                    help={t('helpSectionTitle')}
+                    closeLabel={t('closeHelp')}
+                  />
+                </div>
+                <div className="form-control-with-help">
+                  <textarea
+                    aria-label={`${t('sectionDescriptionField')} ${index + 1}`}
+                    rows={2}
+                    value={section.description}
+                    placeholder={t('sectionPurpose')}
+                    onChange={(event) =>
+                      updateProject({
+                        sections: project.sections.map((item) =>
+                          item.id === section.id
+                            ? { ...item, description: event.target.value }
+                            : item,
+                        ),
+                      })
+                    }
+                  />
+                  <FieldHelpButton
+                    label={t('sectionDescriptionField')}
+                    help={t('helpSectionDescription')}
+                    closeLabel={t('closeHelp')}
+                  />
+                </div>
               </div>
             ))}
         </div>
