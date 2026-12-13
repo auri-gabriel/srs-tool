@@ -20,6 +20,7 @@ Acceptance criteria:
 - The web application shell composes feature screens and does not contain screen implementation details.
 - The web entry point only bootstraps React, localization and the application component.
 - Application state commands and workspace rendering are separated into the app controller and app shell.
+- Requirement identifiers use independent `FR`, `QR`, and `CR` sequences for functional, quality, and constraint requirements.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
 
 Risks:
@@ -37,6 +38,7 @@ Completed cycles:
 6. Extracted the localization provider and workspace screens into shared and feature modules.
 7. Reduced the web entry point to a bootstrap and moved application orchestration into the app layer.
 8. Separated application state coordination from workspace rendering.
+9. Standardized type-specific requirement identifiers and updated the example project constraint identifier.
 
 Next milestones:
 

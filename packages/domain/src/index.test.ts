@@ -27,10 +27,29 @@ test('creates a complete deterministic example project', () => {
 
 test('creates the next stable human-readable requirement id', () => {
   assert.equal(
-    nextRequirementId([{ id: 'REQ-007' } as Requirement]),
-    'REQ-008',
+    nextRequirementId([{ id: 'FR-007' } as Requirement], 'functional'),
+    'FR-008',
   );
-  assert.equal(nextRequirementId([]), 'REQ-001');
+  assert.equal(
+    nextRequirementId([{ id: 'QR-005' } as Requirement], 'quality'),
+    'QR-006',
+  );
+  assert.equal(nextRequirementId([], 'constraint'), 'CR-001');
+  assert.equal(
+    nextRequirementId(
+      [{ id: 'FR-009' }, { id: 'QR-004' }] as Requirement[],
+      'functional',
+    ),
+    'FR-010',
+  );
+});
+
+test('uses type-specific identifiers in the example project', () => {
+  const project = createExampleProject();
+  assert.equal(
+    project.requirements.find((item) => item.type === 'constraint')?.id,
+    'CR-001',
+  );
 });
 
 test('reports missing verification and acceptance data', () => {

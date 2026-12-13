@@ -9,7 +9,7 @@ import {
 export function createRequirement(project: Project): Requirement {
   return {
     internalId: crypto.randomUUID(),
-    id: nextRequirementId(project.requirements),
+    id: nextRequirementId(project.requirements, 'functional'),
     title: '',
     statement: '',
     type: 'functional',

@@ -362,7 +362,7 @@ export function createExampleProject(): Project {
       verificationMethod: 'test',
     },
     {
-      id: 'QR-005',
+      id: 'CR-001',
       title: 'Avoid unsupported compliance claims',
       statement:
         'The system shall not label a document certified or compliant solely because automated checks pass.',
@@ -437,14 +437,27 @@ export function createExampleProject(): Project {
   };
 }
 
+export function requirementIdPrefix(type: RequirementType): string {
+  switch (type) {
+    case 'functional':
+      return 'FR';
+    case 'quality':
+      return 'QR';
+    case 'constraint':
+      return 'CR';
+  }
+}
+
 export function nextRequirementId(
   requirements: readonly Requirement[],
+  type: RequirementType,
 ): string {
+  const prefix = requirementIdPrefix(type);
   const numbers = requirements
-    .map(({ id }) => /^REQ-(\d+)$/.exec(id)?.[1])
+    .map(({ id }) => new RegExp(`^${prefix}-(\\d+)$`).exec(id)?.[1])
     .filter((value): value is string => value !== undefined)
     .map(Number);
-  return `REQ-${String(Math.max(0, ...numbers) + 1).padStart(3, '0')}`;
+  return `${prefix}-${String(Math.max(0, ...numbers) + 1).padStart(3, '0')}`;
 }
 
 export function detectRequirementCycles(
