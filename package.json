@@ -1,0 +1,17 @@
+{
+  "name": "srs-authoring-tool",
+  "private": true,
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "build": "pnpm --filter @srs/web build",
+    "check": "pnpm --filter @srs/domain typecheck && pnpm --filter @srs/web typecheck",
+    "dev": "pnpm --filter @srs/web dev",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm --filter @srs/domain test"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.2"
+  }
+}
