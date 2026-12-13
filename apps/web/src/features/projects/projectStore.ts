@@ -1,4 +1,8 @@
-import { createProjectDraft, type Project } from '@srs/domain';
+import {
+  createProjectDraft,
+  type Project,
+  type ProjectLanguage,
+} from '@srs/domain';
 
 export const projectsStorageKey = 'srs-authoring-projects-v1';
 const legacyProjectStorageKey = 'srs-authoring-project-v1';
@@ -25,6 +29,7 @@ function normaliseProject(value: unknown): Project | undefined {
   return {
     ...fallback,
     ...saved,
+    language: saved.language === 'pt-BR' ? 'pt-BR' : 'en',
     archived: saved.archived === true,
     needs: Array.isArray(saved.needs) ? saved.needs : [],
     verificationRecords: Array.isArray(saved.verificationRecords)
@@ -110,6 +115,10 @@ export function upsertProject(
   return projects.map((item) => (item.id === project.id ? project : item));
 }
 
-export function createLocalProject(): Project {
-  return { ...createProjectDraft(), id: `project-${crypto.randomUUID()}` };
+export function createLocalProject(language: ProjectLanguage = 'en'): Project {
+  return {
+    ...createProjectDraft(),
+    id: `project-${crypto.randomUUID()}`,
+    language,
+  };
 }

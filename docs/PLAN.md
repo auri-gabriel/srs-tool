@@ -14,6 +14,8 @@ Acceptance criteria:
 - The API has atomic file-backed persistence, Prisma schema/migration artifacts, and Pandoc PDF/DOCX conversion through fixed argument arrays.
 - The API surface has an OpenAPI contract and rejects structurally invalid or deterministic-error project replacements.
 - The web editor includes a populated example project and persisted English/Brazilian Portuguese interface selection.
+- New projects can use a blank or example template and store an English or Brazilian Portuguese project language.
+- Project management supports confirmed permanent deletion.
 - The web entry flow starts with project management, and project lifecycle persistence is isolated in a feature module.
 - The requirement view uses a searchable, filterable register with explicit selection and beginner-oriented authoring help.
 - The web editor keeps requirement management in a feature module instead of the application entry point.
@@ -57,6 +59,7 @@ Completed cycles:
 14. Added reusable modal help to project, overview, requirement, review, and traceability forms.
 15. Separated non-requirement entry lists from their editors across overview, review, and traceability screens.
 16. Expanded bilingual form guidance and changed the help modal action to a concise Close label.
+17. Added project deletion, template-based project creation, and persisted project language selection.
 
 Next milestones:
 

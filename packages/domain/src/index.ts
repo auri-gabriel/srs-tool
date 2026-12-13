@@ -5,6 +5,7 @@ export type VerificationMethod =
   'test' | 'inspection' | 'analysis' | 'demonstration';
 export type VerificationStatus = 'planned' | 'passed' | 'failed' | 'blocked';
 export type ReviewDecisionValue = 'accepted' | 'rejected' | 'needs-change';
+export type ProjectLanguage = 'en' | 'pt-BR';
 
 export type VerificationRecord = {
   readonly id: string;
@@ -63,6 +64,7 @@ export type Revision = {
 };
 export type Project = {
   readonly id: string;
+  readonly language: ProjectLanguage;
   readonly title: string;
   readonly scope: string;
   readonly archived: boolean;
@@ -142,6 +144,7 @@ export const validationRules: readonly ValidationRule[] = [
 export function createProjectDraft(): Project {
   return {
     id: 'project-local',
+    language: 'en',
     title: 'Untitled SRS project',
     scope: '',
     archived: false,
@@ -168,8 +171,10 @@ export function createProjectDraft(): Project {
   };
 }
 
-export function createExampleProject(): Project {
-  const draft = createProjectDraft();
+export function createExampleProject(
+  language: ProjectLanguage = 'en',
+): Project {
+  const draft = { ...createProjectDraft(), language };
   const needs = [
     {
       id: 'NEED-001',

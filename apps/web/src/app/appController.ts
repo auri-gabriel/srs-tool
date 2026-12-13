@@ -25,7 +25,10 @@ import {
   serializeProjectFile,
   upsertProject,
 } from '../features/projects/projectStore';
-import type { ProjectManagementCopy } from '../features/projects/ProjectManagementScreen';
+import type {
+  ProjectManagementCopy,
+  ProjectTemplate,
+} from '../features/projects/ProjectManagementScreen';
 import type { RequirementField } from '../features/requirements/requirementFields';
 
 export type WorkspaceView =
@@ -84,10 +87,18 @@ export function useAppController() {
 
   const openProject = (nextProject: Project) => {
     setProject(nextProject);
+    setLanguage(nextProject.language);
     setSelectedId(undefined);
     setSelectedField(undefined);
     setIsProjectOpen(true);
     setView('overview');
+  };
+
+  const setProjectLanguage = (nextLanguage: Language) => {
+    setLanguage(nextLanguage);
+    if (isProjectOpen) {
+      setProject((current) => ({ ...current, language: nextLanguage }));
+    }
   };
 
   const addRequirement = () => {
@@ -189,6 +200,16 @@ export function useAppController() {
     if (target.id === project.id) setIsProjectOpen(false);
   };
 
+  const deleteProject = (target: Project) => {
+    const nextProjects = projects.filter((item) => item.id !== target.id);
+    setProjects(nextProjects);
+    saveProjects(nextProjects);
+    if (target.id === project.id) setIsProjectOpen(false);
+    setMessage(
+      `${t('projectDeleted')}: ${target.title || t('untitledProject')}.`,
+    );
+  };
+
   const exportProject = (target: Project) => {
     download(
       serializeProjectFile(target),
@@ -213,13 +234,22 @@ export function useAppController() {
     title: t('projectManagement'),
     description: t('manageProjects'),
     newProject: t('newProject'),
-    exampleProject: t('createExampleProject'),
+    newProjectHelp: t('newProjectHelp'),
+    projectTemplate: t('projectTemplate'),
+    blankTemplate: t('blankTemplate'),
+    exampleTemplate: t('exampleTemplate'),
+    projectName: t('projectName'),
+    projectLanguage: t('projectLanguage'),
+    create: t('create'),
+    cancel: t('cancel'),
     activeProjects: t('activeProjects'),
     archivedProjects: t('archivedProjects'),
     openProject: t('openProject'),
     restoreProject: t('restoreProject'),
     archiveProject: t('archiveProject'),
     exportProject: t('exportProject'),
+    deleteProject: t('deleteProject'),
+    confirmDeleteProject: t('confirmDeleteProject'),
     importProject: t('importProject'),
     projectFileHelp: t('projectFileHelp'),
     message,
@@ -233,6 +263,8 @@ export function useAppController() {
     language: t('language'),
     english: t('english'),
     portuguese: t('portuguese'),
+    projectLanguageEnglish: t('english'),
+    projectLanguagePortuguese: t('portuguese'),
     helpLanguage: t('helpLanguage'),
     closeHelp: t('closeHelp'),
   };
@@ -261,8 +293,19 @@ export function useAppController() {
     updateRequirement,
     deleteRequirement,
     openProject,
-    createProject: () => openProject(createLocalProject()),
-    createExampleProject: () => openProject(createExampleProject()),
+    createProject: (
+      template: ProjectTemplate,
+      language: Language,
+      title: string,
+    ) => {
+      const nextProject =
+        template === 'example'
+          ? createExampleProject(language)
+          : createLocalProject(language);
+      openProject(
+        title.trim() ? { ...nextProject, title: title.trim() } : nextProject,
+      );
+    },
     addRequirement,
     addNeed,
     addVerificationRecord,
@@ -274,6 +317,8 @@ export function useAppController() {
     confirmMarkdownExport,
     saveRevision,
     archiveProject,
+    deleteProject,
+    setProjectLanguage,
     exportProject,
     importProjectFile,
   };

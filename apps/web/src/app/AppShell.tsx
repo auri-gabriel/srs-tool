@@ -27,6 +27,7 @@ export function AppShell({ controller }: { controller: AppController }) {
     isExportReviewOpen,
     message,
     managementCopy,
+    setProjectLanguage,
     selected,
     selectedField,
     setIsProjectOpen,
@@ -38,7 +39,6 @@ export function AppShell({ controller }: { controller: AppController }) {
     updateRequirement,
     deleteRequirement,
     createProject,
-    createExampleProject,
     addRequirement,
     addNeed,
     addVerificationRecord,
@@ -50,6 +50,7 @@ export function AppShell({ controller }: { controller: AppController }) {
     confirmMarkdownExport,
     saveRevision,
     archiveProject,
+    deleteProject,
     openProject,
     exportProject,
     importProjectFile,
@@ -63,9 +64,9 @@ export function AppShell({ controller }: { controller: AppController }) {
         language={language}
         onLanguageChange={setLanguage}
         onCreate={createProject}
-        onCreateExample={createExampleProject}
         onOpen={openProject}
         onArchive={archiveProject}
+        onDelete={deleteProject}
         onExport={exportProject}
         onImport={importProjectFile}
         message={message}
@@ -103,7 +104,7 @@ export function AppShell({ controller }: { controller: AppController }) {
               <select
                 value={language}
                 onChange={(event) =>
-                  setLanguage(event.target.value as Language)
+                  setProjectLanguage(event.target.value as Language)
                 }
                 aria-label={t('language')}
               >

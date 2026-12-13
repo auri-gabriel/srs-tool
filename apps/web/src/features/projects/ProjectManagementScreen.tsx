@@ -1,18 +1,31 @@
 import type { Project } from '@srs/domain';
+import { useState } from 'react';
+import type { Language } from '../../shared/i18n';
 import { ActionButton, FieldHelpButton } from '../../shared/ui';
+
+export type ProjectTemplate = 'blank' | 'example';
 
 export type ProjectManagementCopy = {
   readonly eyebrow: string;
   readonly title: string;
   readonly description: string;
   readonly newProject: string;
-  readonly exampleProject: string;
+  readonly newProjectHelp: string;
+  readonly projectTemplate: string;
+  readonly blankTemplate: string;
+  readonly exampleTemplate: string;
+  readonly projectName: string;
+  readonly projectLanguage: string;
+  readonly create: string;
+  readonly cancel: string;
   readonly activeProjects: string;
   readonly archivedProjects: string;
   readonly openProject: string;
   readonly restoreProject: string;
   readonly archiveProject: string;
   readonly exportProject: string;
+  readonly deleteProject: string;
+  readonly confirmDeleteProject: string;
   readonly importProject: string;
   readonly projectFileHelp: string;
   readonly message: string;
@@ -26,6 +39,8 @@ export type ProjectManagementCopy = {
   readonly language: string;
   readonly english: string;
   readonly portuguese: string;
+  readonly projectLanguageEnglish: string;
+  readonly projectLanguagePortuguese: string;
   readonly helpLanguage: string;
   readonly closeHelp: string;
 };
@@ -33,30 +48,38 @@ export type ProjectManagementCopy = {
 type ProjectManagementScreenProps = {
   readonly projects: readonly Project[];
   readonly copy: ProjectManagementCopy;
-  readonly onCreate: () => void;
-  readonly onCreateExample: () => void;
+  readonly onCreate: (
+    template: ProjectTemplate,
+    language: Language,
+    title: string,
+  ) => void;
   readonly onOpen: (project: Project) => void;
   readonly onArchive: (project: Project) => void;
+  readonly onDelete: (project: Project) => void;
   readonly onExport: (project: Project) => void;
   readonly onImport: (file: File) => void;
   readonly message: string;
-  readonly language: 'en' | 'pt-BR';
-  readonly onLanguageChange: (language: 'en' | 'pt-BR') => void;
+  readonly language: Language;
+  readonly onLanguageChange: (language: Language) => void;
 };
 
 export function ProjectManagementScreen({
   projects,
   copy,
   onCreate,
-  onCreateExample,
   onOpen,
   onArchive,
+  onDelete,
   onExport,
   onImport,
   message,
   language,
   onLanguageChange,
 }: ProjectManagementScreenProps) {
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [template, setTemplate] = useState<ProjectTemplate>('blank');
+  const [projectLanguage, setProjectLanguage] = useState<Language>(language);
+  const [title, setTitle] = useState('');
   const activeProjects = projects.filter((project) => !project.archived);
   const archivedProjects = projects.filter((project) => project.archived);
   const renderProject = (project: Project) => (
@@ -72,6 +95,12 @@ export function ProjectManagementScreen({
       </div>
       <p className="management-project-scope">
         {project.scope || copy.noValue}
+      </p>
+      <p className="management-project-language">
+        {copy.projectLanguage}:{' '}
+        {project.language === 'pt-BR'
+          ? copy.projectLanguagePortuguese
+          : copy.projectLanguageEnglish}
       </p>
       <dl className="management-project-meta">
         <div>
@@ -92,6 +121,14 @@ export function ProjectManagementScreen({
         </ActionButton>
         <ActionButton variant="secondary" onClick={() => onExport(project)}>
           {copy.exportProject}
+        </ActionButton>
+        <ActionButton
+          variant="danger"
+          onClick={() => {
+            if (window.confirm(copy.confirmDeleteProject)) onDelete(project);
+          }}
+        >
+          {copy.deleteProject}
         </ActionButton>
       </div>
     </article>
@@ -148,13 +185,75 @@ export function ProjectManagementScreen({
             <p>{copy.projectFileHelp}</p>
           </div>
           <div className="management-actions">
-            <ActionButton onClick={onCreate}>{copy.newProject}</ActionButton>
-            <ActionButton variant="secondary" onClick={onCreateExample}>
-              {copy.exampleProject}
+            <ActionButton onClick={() => setIsCreateOpen(true)}>
+              {copy.newProject}
             </ActionButton>
             {importControl}
           </div>
         </section>
+        {isCreateOpen && (
+          <section className="panel project-create-form">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">{copy.newProject}</p>
+                <h2>{copy.newProject}</h2>
+                <p className="muted">{copy.newProjectHelp}</p>
+              </div>
+            </div>
+            <div className="form-grid">
+              <label>
+                {copy.projectName}
+                <input
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  placeholder={copy.untitledProject}
+                />
+              </label>
+              <label>
+                {copy.projectTemplate}
+                <select
+                  value={template}
+                  onChange={(event) =>
+                    setTemplate(event.target.value as ProjectTemplate)
+                  }
+                >
+                  <option value="blank">{copy.blankTemplate}</option>
+                  <option value="example">{copy.exampleTemplate}</option>
+                </select>
+              </label>
+              <label>
+                {copy.projectLanguage}
+                <select
+                  value={projectLanguage}
+                  onChange={(event) =>
+                    setProjectLanguage(event.target.value as Language)
+                  }
+                >
+                  <option value="en">{copy.projectLanguageEnglish}</option>
+                  <option value="pt-BR">
+                    {copy.projectLanguagePortuguese}
+                  </option>
+                </select>
+              </label>
+            </div>
+            <div className="management-project-actions">
+              <ActionButton
+                onClick={() => {
+                  onCreate(template, projectLanguage, title);
+                  setIsCreateOpen(false);
+                }}
+              >
+                {copy.create}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                onClick={() => setIsCreateOpen(false)}
+              >
+                {copy.cancel}
+              </ActionButton>
+            </div>
+          </section>
+        )}
         <p className="file-status" role="status">
           {message}
         </p>

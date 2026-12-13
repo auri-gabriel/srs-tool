@@ -16,3 +16,17 @@ test('rejects unsupported project files', () => {
     /format or version is not supported/,
   );
 });
+
+test('preserves the project language and defaults legacy files to English', () => {
+  const project = createExampleProject();
+  const portuguese = parseProjectFile(
+    serializeProjectFile({ ...project, language: 'pt-BR' }),
+  );
+  assert.equal(portuguese.language, 'pt-BR');
+
+  const legacy = JSON.parse(serializeProjectFile(project)) as {
+    project: Record<string, unknown>;
+  };
+  delete legacy.project.language;
+  assert.equal(parseProjectFile(JSON.stringify(legacy)).language, 'en');
+});
