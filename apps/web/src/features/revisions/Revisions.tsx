@@ -5,14 +5,31 @@ import { ActionButton, PageHeader } from '../../shared/ui';
 export function Revisions({
   project,
   download,
+  onExport,
+  onSaveRevision,
 }: {
   project: Project;
   download: (content: string, filename: string, type: string) => void;
+  onExport: () => void;
+  onSaveRevision: () => void;
 }) {
   const { t } = useTranslation();
   return (
     <>
-      <PageHeader eyebrow={t('immutableSnapshots')} title={t('exportSaved')} />
+      <PageHeader
+        eyebrow={t('immutableSnapshots')}
+        title={t('exportSaved')}
+        actions={
+          <>
+            <ActionButton variant="secondary" onClick={onExport}>
+              {t('exportMarkdown')}
+            </ActionButton>
+            <ActionButton onClick={onSaveRevision}>
+              {t('saveRevision')}
+            </ActionButton>
+          </>
+        }
+      />
       <section className="panel">
         {project.revisions.length === 0 ? (
           <p className="muted">{t('noRevisions')}</p>

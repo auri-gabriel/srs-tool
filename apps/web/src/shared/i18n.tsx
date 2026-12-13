@@ -168,7 +168,7 @@ export const translations = {
     immutableSnapshots: 'Immutable snapshots',
     exportSaved: 'Export a saved document state.',
     noRevisions:
-      'Save a revision from the top bar after you complete a review pass.',
+      'Save a revision from this page after you complete a review pass.',
     downloadMarkdown: 'Download Markdown',
     notRecorded: 'Not recorded',
     newStakeholderNeed: 'New stakeholder need',
@@ -422,8 +422,7 @@ export const translations = {
     noWaivers: 'Nenhuma dispensa registrada.',
     immutableSnapshots: 'Versões imutáveis',
     exportSaved: 'Exporte um estado salvo do documento.',
-    noRevisions:
-      'Salve uma versão na barra superior após concluir uma revisão.',
+    noRevisions: 'Salve uma versão nesta página após concluir uma revisão.',
     downloadMarkdown: 'Baixar Markdown',
     notRecorded: 'Não registrado',
     newStakeholderNeed: 'Nova necessidade',

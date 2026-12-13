@@ -816,23 +816,24 @@ button.secondary:hover {
 .topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
-  min-height: 80px;
-  padding: 0.85rem clamp(1rem, 4.65vw, 5rem);
+  min-height: 72px;
+  padding: 0.75rem clamp(1rem, 4.65vw, 5rem) 0.5rem;
   position: sticky;
   top: 0;
   z-index: 5;
 }
 .topbar h1 {
-  background: var(--brand-blue);
-  color: var(--text-inverse);
-  display: inline-block;
-  font-size: 1.05rem;
+  background: transparent;
+  color: var(--ink);
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  margin: 0.25rem 0 0;
-  padding: 0.45rem 0.65rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
 }
 .topbar-actions > button {
-  min-height: 48px;
+  min-height: 40px;
 }
 .topbar-actions .language-control {
   font-weight: 700;
@@ -1004,7 +1005,7 @@ textarea:focus-visible {
   gap: var(--space-2);
 }
 .topbar {
-  padding: 0.85rem clamp(var(--space-4), 4.65vw, 5rem) 0.3rem;
+  padding: 0.75rem clamp(var(--space-4), 4.65vw, 5rem) 0.5rem;
 }
 .topbar-actions,
 .management-actions,

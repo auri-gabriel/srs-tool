@@ -97,12 +97,6 @@ export function AppShell({ controller }: { controller: AppController }) {
               <option value="pt-BR">{t('portuguese')}</option>
             </select>
           </label>
-          <ActionButton variant="secondary" onClick={requestMarkdownExport}>
-            {t('exportMarkdown')}
-          </ActionButton>
-          <ActionButton onClick={saveRevision}>
-            {t('saveRevision')}
-          </ActionButton>
         </div>
       </header>
       {isExportReviewOpen && (
@@ -192,7 +186,12 @@ export function AppShell({ controller }: { controller: AppController }) {
             />
           )}
           {view === 'revisions' && (
-            <Revisions project={project} download={download} />
+            <Revisions
+              project={project}
+              download={download}
+              onExport={requestMarkdownExport}
+              onSaveRevision={saveRevision}
+            />
           )}
           {view === 'help' && <Help />}
         </main>
