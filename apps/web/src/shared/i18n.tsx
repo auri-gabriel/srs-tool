@@ -193,6 +193,7 @@ export const translations = {
     english: 'English',
     portuguese: 'Português (Brasil)',
     projectManagement: 'Project management',
+    projects: 'Projects',
     manageProjects: 'Manage your SRS projects before opening a workspace.',
     newProject: 'New project',
     createExampleProject: 'Create example project',
@@ -447,6 +448,7 @@ export const translations = {
     english: 'English',
     portuguese: 'Português (Brasil)',
     projectManagement: 'Gerenciamento de projetos',
+    projects: 'Projetos',
     manageProjects:
       'Gerencie seus projetos de SRS antes de abrir um espaço de trabalho.',
     newProject: 'Novo projeto',

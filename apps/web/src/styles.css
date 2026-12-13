@@ -89,6 +89,9 @@ textarea:focus-visible {
   gap: var(--space-2);
 }
 .topbar-brand {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
   min-width: 0;
 }
 .topbar-brand h1 {
@@ -847,6 +850,50 @@ button.secondary:hover {
 .topbar-actions .language-control select {
   height: 34px;
 }
+.workspace-back {
+  align-items: center;
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--text-muted) !important;
+  display: inline-flex;
+  font-weight: 700;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: 0.35rem 0;
+}
+.workspace-back:hover {
+  background: transparent !important;
+  color: var(--ink) !important;
+}
+.back-icon {
+  color: var(--brand-blue);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.topbar-divider {
+  background: var(--line);
+  height: 2rem;
+  width: 1px;
+}
+.tool-mark {
+  align-items: center;
+  background: var(--brand-blue);
+  color: var(--text-inverse);
+  display: inline-flex;
+  font-size: 0.65rem;
+  font-weight: 800;
+  height: 2rem;
+  justify-content: center;
+  letter-spacing: 0.04em;
+  width: 2rem;
+}
+.workspace-identity {
+  min-width: 0;
+}
+.workspace-identity h1 {
+  max-width: min(100%, 34rem);
+}
 .eyebrow,
 .sidebar-title {
   color: var(--brand-blue);
@@ -1041,6 +1088,20 @@ textarea:focus-visible {
 }
 .dialog-actions {
   margin-top: var(--space-5);
+}
+
+@media (max-width: 720px) {
+  .topbar-brand {
+    max-width: 100%;
+    width: 100%;
+  }
+  .workspace-identity {
+    flex: 1;
+  }
+  .topbar-actions {
+    justify-content: flex-end;
+    width: 100%;
+  }
 }
 
 /* Project management uses a compact workspace layout. */

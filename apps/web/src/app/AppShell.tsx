@@ -76,16 +76,27 @@ export function AppShell({ controller }: { controller: AppController }) {
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-brand">
-          <p className="eyebrow">{t('workspace')}</p>
-          <h1>{project.title || t('untitledProject')}</h1>
-        </div>
-        <div className="topbar-actions">
           <ActionButton
             variant="secondary"
+            className="workspace-back"
             onClick={() => setIsProjectOpen(false)}
+            aria-label={t('backToProjects')}
           >
-            {t('backToProjects')}
+            <span className="back-icon" aria-hidden="true">
+              ←
+            </span>
+            <span>{t('projects')}</span>
           </ActionButton>
+          <span className="topbar-divider" aria-hidden="true" />
+          <span className="tool-mark" aria-hidden="true">
+            SRS
+          </span>
+          <div className="workspace-identity">
+            <p className="eyebrow">{t('workspace')}</p>
+            <h1>{project.title || t('untitledProject')}</h1>
+          </div>
+        </div>
+        <div className="topbar-actions">
           <label className="language-control">
             {t('language')}
             <select
