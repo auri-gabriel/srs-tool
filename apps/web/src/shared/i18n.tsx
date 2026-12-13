@@ -232,6 +232,14 @@ export const translations = {
     internalIdIssue: 'Requirement internal ID is missing or duplicated.',
     projectTitleRequired: 'Project title is required.',
     suggestion: 'Suggested correction',
+    suggestionContent: 'Complete the title and statement fields.',
+    suggestionSource:
+      'Record the supporting stakeholder, contract, or decision.',
+    suggestionAcceptance: 'Describe observable conditions for acceptance.',
+    suggestionVerification:
+      'Select test, inspection, analysis, or demonstration.',
+    suggestionDangling: 'Remove the link or restore the target record.',
+    suggestionCycle: 'Remove one link in the cycle.',
     location: 'Location',
     rule: 'Rule',
     version: 'Version',
@@ -531,6 +539,14 @@ export const translations = {
     internalIdIssue: 'O ID interno do requisito está ausente ou duplicado.',
     projectTitleRequired: 'O título do projeto é obrigatório.',
     suggestion: 'Correção sugerida',
+    suggestionContent: 'Preencha os campos de título e declaração.',
+    suggestionSource:
+      'Registre a parte interessada, o contrato ou a decisão que apoia o requisito.',
+    suggestionAcceptance: 'Descreva condições observáveis para a aceitação.',
+    suggestionVerification:
+      'Selecione teste, inspeção, análise ou demonstração.',
+    suggestionDangling: 'Remova o vínculo ou restaure o registro de destino.',
+    suggestionCycle: 'Remova um vínculo do ciclo.',
     location: 'Localização',
     rule: 'Regra',
     version: 'Versão',

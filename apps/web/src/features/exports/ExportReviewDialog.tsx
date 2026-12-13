@@ -26,6 +26,28 @@ const localizeFinding = (
   }
 };
 
+const localizeSuggestion = (
+  finding: ValidationFinding,
+  copy: ExportCopy,
+): string => {
+  switch (finding.ruleId) {
+    case 'REQ-CONTENT':
+      return copy('suggestionContent');
+    case 'REQ-SOURCE':
+      return copy('suggestionSource');
+    case 'REQ-ACCEPTANCE':
+      return copy('suggestionAcceptance');
+    case 'REQ-VERIFICATION':
+      return copy('suggestionVerification');
+    case 'LINK-DANGLING':
+      return copy('suggestionDangling');
+    case 'LINK-CYCLE':
+      return copy('suggestionCycle');
+    default:
+      return finding.suggestion;
+  }
+};
+
 type ExportTranslationKey =
   | 'exportReviewTitle'
   | 'exportReviewHelp'
@@ -43,7 +65,13 @@ type ExportTranslationKey =
   | 'projectTitleRequired'
   | 'missingContent'
   | 'cycleDetected'
-  | 'danglingLink';
+  | 'danglingLink'
+  | 'suggestionContent'
+  | 'suggestionSource'
+  | 'suggestionAcceptance'
+  | 'suggestionVerification'
+  | 'suggestionDangling'
+  | 'suggestionCycle';
 
 export function ExportReviewDialog({
   findings,
@@ -89,7 +117,7 @@ export function ExportReviewDialog({
                   <p>
                     {finding.ruleId} v{finding.ruleVersion} · {finding.location}
                     {' · '}
-                    {finding.suggestion}
+                    {localizeSuggestion(finding, copy)}
                   </p>
                 </div>
                 {finding.waived && (

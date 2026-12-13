@@ -21,6 +21,7 @@ Acceptance criteria:
 - Main feature screens use shared page-header and action-button components.
 - The web visual system uses shared semantic color, spacing, focus, and surface tokens.
 - User-facing status labels, fallback text, and accessibility labels use the localization catalog.
+- Validation finding suggestions use the localization catalog in traceability and export review views.
 - The web entry point only bootstraps React, localization and the application component.
 - Application state commands and workspace rendering are separated into the app controller and app shell.
 - Requirement identifiers use independent `FR`, `QR`, and `CR` sequences for functional, quality, and constraint requirements.

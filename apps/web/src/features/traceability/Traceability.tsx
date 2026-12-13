@@ -34,6 +34,25 @@ function localizedFindingMessage(
   }
 }
 
+function localizedSuggestion(ruleId: string, t: Translation): string {
+  switch (ruleId) {
+    case 'REQ-CONTENT':
+      return t('suggestionContent');
+    case 'REQ-SOURCE':
+      return t('suggestionSource');
+    case 'REQ-ACCEPTANCE':
+      return t('suggestionAcceptance');
+    case 'REQ-VERIFICATION':
+      return t('suggestionVerification');
+    case 'LINK-DANGLING':
+      return t('suggestionDangling');
+    case 'LINK-CYCLE':
+      return t('suggestionCycle');
+    default:
+      return '';
+  }
+}
+
 function fieldForFinding(ruleId: string): RequirementField | undefined {
   switch (ruleId) {
     case 'REQ-CONTENT':
@@ -98,7 +117,8 @@ export function Traceability({
                   <p>
                     {t('rule')} {finding.ruleId} v{finding.ruleVersion} ·{' '}
                     {t('location')} {finding.location} · {t('suggestion')}:{' '}
-                    {finding.suggestion}
+                    {localizedSuggestion(finding.ruleId, t) ||
+                      finding.suggestion}
                   </p>
                 </div>
                 {!finding.waived && (
