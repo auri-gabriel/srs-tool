@@ -372,6 +372,39 @@ export function createExampleProject(): Project {
       needIds: ['NEED-002'],
       verificationMethod: 'inspection',
     },
+    {
+      id: 'FR-011',
+      title: 'Provide form help',
+      statement:
+        'The system shall provide help information for users who are not experienced in writing requirements.',
+      type: 'functional',
+      rationale: 'Clear guidance reduces avoidable authoring errors.',
+      priority: 'must',
+      needIds: ['NEED-005'],
+      verificationMethod: 'inspection',
+    },
+    {
+      id: 'CR-002',
+      title: 'Use Simplified Technical English',
+      statement: 'The tool shall use Simplified Technical English.',
+      type: 'constraint',
+      rationale: 'The tool shall be easy to understand.',
+      priority: 'must',
+      needIds: ['NEED-005'],
+      verificationMethod: 'inspection',
+    },
+    {
+      id: 'FR-013',
+      title: 'Point validation errors to fixes',
+      statement:
+        'The system should direct validation errors to the field that needs correction.',
+      type: 'functional',
+      rationale:
+        'Direct actions reduce the time needed to correct a requirement.',
+      priority: 'must',
+      needIds: ['NEED-002'],
+      verificationMethod: 'test',
+    },
   ] as const;
   const requirements = requirementSpecs.map((spec, index) => ({
     ...spec,
@@ -459,6 +492,42 @@ export function nextRequirementId(
     .filter((value): value is string => value !== undefined)
     .map(Number);
   return `${prefix}-${String(Math.max(0, ...numbers) + 1).padStart(3, '0')}`;
+}
+
+export function changeRequirementType(
+  project: Project,
+  requirementId: string,
+  type: RequirementType,
+): Project {
+  const requirement = project.requirements.find(
+    ({ id }) => id === requirementId,
+  );
+  if (!requirement || requirement.type === type) return project;
+
+  const nextId = nextRequirementId(
+    project.requirements.filter(({ id }) => id !== requirementId),
+    type,
+  );
+  const replaceId = (id: string) => (id === requirementId ? nextId : id);
+
+  return {
+    ...project,
+    requirements: project.requirements.map((item) => ({
+      ...item,
+      ...(item.id === requirementId ? { id: nextId, type } : {}),
+      relatedRequirementIds: item.relatedRequirementIds.map(replaceId),
+    })),
+    reviewDecisions: project.reviewDecisions.map((decision) =>
+      decision.requirementId === requirementId
+        ? { ...decision, requirementId: nextId }
+        : decision,
+    ),
+    waivers: project.waivers.map((waiver) =>
+      waiver.location === requirementId
+        ? { ...waiver, location: nextId }
+        : waiver,
+    ),
+  };
 }
 
 export function removeRequirement(

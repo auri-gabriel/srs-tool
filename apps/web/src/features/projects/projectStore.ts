@@ -2,6 +2,14 @@ import { createProjectDraft, type Project } from '@srs/domain';
 
 export const projectsStorageKey = 'srs-authoring-projects-v1';
 const legacyProjectStorageKey = 'srs-authoring-project-v1';
+const projectFileFormat = 'srs-tool-project';
+const projectFileVersion = 1;
+
+type ProjectFile = {
+  readonly format: typeof projectFileFormat;
+  readonly version: typeof projectFileVersion;
+  readonly project: unknown;
+};
 
 function normaliseProject(value: unknown): Project | undefined {
   if (!value || typeof value !== 'object') return undefined;
@@ -35,6 +43,39 @@ function normaliseProject(value: unknown): Project | undefined {
         : [],
     })),
   };
+}
+
+export function serializeProjectFile(project: Project): string {
+  const file: ProjectFile = {
+    format: projectFileFormat,
+    version: projectFileVersion,
+    project,
+  };
+  return JSON.stringify(file, null, 2);
+}
+
+export function parseProjectFile(contents: string): Project {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(contents) as unknown;
+  } catch {
+    throw new Error('The project file is not valid JSON.');
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('The project file must contain a project object.');
+  }
+  const file = parsed as Partial<ProjectFile>;
+  if (
+    file.format !== projectFileFormat ||
+    file.version !== projectFileVersion
+  ) {
+    throw new Error('The project file format or version is not supported.');
+  }
+  const project = normaliseProject(file.project);
+  if (!project) {
+    throw new Error('The project file does not contain a valid project.');
+  }
+  return project;
 }
 
 export function loadProjects(): readonly Project[] {

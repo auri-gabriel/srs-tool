@@ -1,4 +1,5 @@
 import type { Project } from '@srs/domain';
+import { ActionButton } from '../../shared/ui';
 
 export type ProjectManagementCopy = {
   readonly eyebrow: string;
@@ -11,6 +12,12 @@ export type ProjectManagementCopy = {
   readonly openProject: string;
   readonly restoreProject: string;
   readonly archiveProject: string;
+  readonly exportProject: string;
+  readonly importProject: string;
+  readonly projectFileHelp: string;
+  readonly message: string;
+  readonly untitledProject: string;
+  readonly noValue: string;
   readonly noProjects: string;
   readonly requirements: string;
   readonly revisions: string;
@@ -28,6 +35,9 @@ type ProjectManagementScreenProps = {
   readonly onCreateExample: () => void;
   readonly onOpen: (project: Project) => void;
   readonly onArchive: (project: Project) => void;
+  readonly onExport: (project: Project) => void;
+  readonly onImport: (file: File) => void;
+  readonly message: string;
   readonly language: 'en' | 'pt-BR';
   readonly onLanguageChange: (language: 'en' | 'pt-BR') => void;
 };
@@ -39,6 +49,9 @@ export function ProjectManagementScreen({
   onCreateExample,
   onOpen,
   onArchive,
+  onExport,
+  onImport,
+  message,
   language,
   onLanguageChange,
 }: ProjectManagementScreenProps) {
@@ -51,11 +64,11 @@ export function ProjectManagementScreen({
           <p className="eyebrow">
             {project.archived ? copy.archived : copy.active}
           </p>
-          <h3>{project.title || 'Untitled SRS project'}</h3>
+          <h3>{project.title || copy.untitledProject}</h3>
         </div>
         <span className="project-card-id">{project.id}</span>
       </div>
-      <p>{project.scope || '—'}</p>
+      <p>{project.scope || copy.noValue}</p>
       <div className="project-card-meta">
         <span>
           {project.requirements.length} {copy.requirements}
@@ -65,10 +78,15 @@ export function ProjectManagementScreen({
         </span>
       </div>
       <div className="project-card-actions">
-        <button onClick={() => onOpen(project)}>{copy.openProject}</button>
-        <button className="secondary" onClick={() => onArchive(project)}>
+        <ActionButton onClick={() => onOpen(project)}>
+          {copy.openProject}
+        </ActionButton>
+        <ActionButton variant="secondary" onClick={() => onArchive(project)}>
           {project.archived ? copy.restoreProject : copy.archiveProject}
-        </button>
+        </ActionButton>
+        <ActionButton variant="secondary" onClick={() => onExport(project)}>
+          {copy.exportProject}
+        </ActionButton>
       </div>
     </article>
   );
@@ -92,11 +110,27 @@ export function ProjectManagementScreen({
         <h1>{copy.title}</h1>
         <p>{copy.description}</p>
         <div className="management-actions">
-          <button onClick={onCreate}>{copy.newProject}</button>
-          <button className="secondary" onClick={onCreateExample}>
+          <ActionButton onClick={onCreate}>{copy.newProject}</ActionButton>
+          <ActionButton variant="secondary" onClick={onCreateExample}>
             {copy.exampleProject}
-          </button>
+          </ActionButton>
+          <label className="file-button secondary">
+            {copy.importProject}
+            <input
+              type="file"
+              accept="application/json,.json"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) onImport(file);
+                event.currentTarget.value = '';
+              }}
+            />
+          </label>
         </div>
+        <p className="file-help">{copy.projectFileHelp}</p>
+        <p className="file-status" role="status">
+          {message}
+        </p>
       </header>
       <section className="project-list-section">
         <div className="section-heading">

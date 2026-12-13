@@ -18,10 +18,17 @@ Acceptance criteria:
 - The requirement view uses a searchable, filterable register with explicit selection and beginner-oriented authoring help.
 - The web editor keeps requirement management in a feature module instead of the application entry point.
 - The web application shell composes feature screens and does not contain screen implementation details.
+- Main feature screens use shared page-header and action-button components.
+- The web visual system uses shared semantic color, spacing, focus, and surface tokens.
+- User-facing status labels, fallback text, and accessibility labels use the localization catalog.
 - The web entry point only bootstraps React, localization and the application component.
 - Application state commands and workspace rendering are separated into the app controller and app shell.
 - Requirement identifiers use independent `FR`, `QR`, and `CR` sequences for functional, quality, and constraint requirements.
+- Changing a requirement type assigns the matching identifier prefix and updates traceability references.
 - Requirement editing supports confirmed deletion with traceability cleanup.
+- Requirement forms provide contextual help controls for each input.
+- Validation findings provide actions that open the affected requirement field.
+- The example project includes the form-help, Simplified Technical English, and validation quick-fix requirements.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
 
 Risks:
@@ -41,6 +48,9 @@ Completed cycles:
 8. Separated application state coordination from workspace rendering.
 9. Standardized type-specific requirement identifiers and updated the example project constraint identifier.
 10. Added confirmed requirement deletion with cleanup of related links, review assignments and waivers.
+11. Added contextual form help and traceability quick-fix navigation.
+12. Added export review findings before Markdown download.
+13. Corrected requirement type changes and added the revised requirements to the example project.
 
 Next milestones:
 

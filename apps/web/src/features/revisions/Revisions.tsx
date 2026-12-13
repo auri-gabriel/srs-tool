@@ -1,5 +1,6 @@
 import type { Project } from '@srs/domain';
 import { useTranslation } from '../../shared/i18n';
+import { ActionButton, PageHeader } from '../../shared/ui';
 
 export function Revisions({
   project,
@@ -11,12 +12,7 @@ export function Revisions({
   const { t } = useTranslation();
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">{t('immutableSnapshots')}</p>
-          <h2>{t('exportSaved')}</h2>
-        </div>
-      </div>
+      <PageHeader eyebrow={t('immutableSnapshots')} title={t('exportSaved')} />
       <section className="panel">
         {project.revisions.length === 0 ? (
           <p className="muted">{t('noRevisions')}</p>
@@ -27,8 +23,8 @@ export function Revisions({
                 <strong>{revision.label}</strong>
                 <small>{new Date(revision.createdAt).toLocaleString()}</small>
               </div>
-              <button
-                className="secondary"
+              <ActionButton
+                variant="secondary"
                 onClick={() =>
                   download(
                     revision.markdown,
@@ -38,7 +34,7 @@ export function Revisions({
                 }
               >
                 {t('downloadMarkdown')}
-              </button>
+              </ActionButton>
             </div>
           ))
         )}

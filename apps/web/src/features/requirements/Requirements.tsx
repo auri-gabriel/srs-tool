@@ -5,6 +5,9 @@ import type {
   VerificationMethod,
 } from '@srs/domain';
 import { useState } from 'react';
+import type { RequirementField } from './requirementFields';
+import { ActionButton, PageHeader } from '../../shared/ui';
+export type { RequirementField } from './requirementFields';
 
 type RequirementTranslationKey =
   | 'requirementManagement'
@@ -66,13 +69,28 @@ type RequirementTranslationKey =
   | 'stakeholderNeeds'
   | 'selectionHelp'
   | 'relatedRequirements'
-  | 'verificationRecords';
+  | 'verificationRecords'
+  | 'noValue'
+  | 'untitledRequirement'
+  | 'helpRequirementTitle'
+  | 'helpStatement'
+  | 'helpType'
+  | 'helpPriority'
+  | 'helpStatus'
+  | 'helpVerification'
+  | 'helpSource'
+  | 'helpAcceptanceCriteria'
+  | 'helpRationale'
+  | 'helpStakeholderNeeds'
+  | 'helpRelatedRequirements'
+  | 'helpVerificationRecords';
 
 export type RequirementCopy = (key: RequirementTranslationKey) => string;
 
 type RequirementsProps = {
   readonly project: Project;
   readonly selected?: Requirement;
+  readonly focusField?: RequirementField;
   readonly copy: RequirementCopy;
   readonly onSelect: (id: string) => void;
   readonly onCloseEditor: () => void;
@@ -84,6 +102,7 @@ type RequirementsProps = {
 export function Requirements({
   project,
   selected,
+  focusField,
   copy,
   onSelect,
   onCloseEditor,
@@ -104,6 +123,7 @@ export function Requirements({
         copy={copy}
         onUpdate={onUpdate}
         onDelete={onDelete}
+        focusField={focusField}
         onClose={onCloseEditor}
       />
     );
@@ -125,13 +145,13 @@ export function Requirements({
 
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">{copy('requirementManagement')}</p>
-          <h2>{copy('verifiableRequirements')}</h2>
-        </div>
-        <button onClick={onAdd}>{copy('addRequirement')}</button>
-      </div>
+      <PageHeader
+        eyebrow={copy('requirementManagement')}
+        title={copy('verifiableRequirements')}
+        actions={
+          <ActionButton onClick={onAdd}>{copy('addRequirement')}</ActionButton>
+        }
+      />
       <section className="panel requirement-management-panel">
         <p className="muted">{copy('requirementManagementHelp')}</p>
         <div className="requirement-filters">
@@ -210,7 +230,7 @@ export function Requirements({
                 {filteredRequirements.map((item) => (
                   <tr key={item.id}>
                     <th>{item.id}</th>
-                    <td>{item.title || 'Untitled requirement'}</td>
+                    <td>{item.title || copy('untitledRequirement')}</td>
                     <td>{copy(item.type)}</td>
                     <td>{copy(item.priority)}</td>
                     <td>{copy(item.status)}</td>
@@ -252,6 +272,7 @@ function RequirementEditor({
   copy,
   onUpdate,
   onDelete,
+  focusField,
   onClose,
 }: {
   readonly requirement: Requirement;
@@ -259,6 +280,7 @@ function RequirementEditor({
   readonly copy: RequirementCopy;
   readonly onUpdate: (changes: Partial<Requirement>) => void;
   readonly onDelete: () => void;
+  readonly focusField?: RequirementField;
   readonly onClose: () => void;
 }) {
   const [isDeleteConfirmationVisible, setIsDeleteConfirmationVisible] =
@@ -316,8 +338,31 @@ function RequirementEditor({
         project={project}
         copy={copy}
         onUpdate={onUpdate}
+        focusField={focusField}
       />
     </div>
+  );
+}
+
+function FieldLabel({
+  label,
+  help,
+}: {
+  readonly label: string;
+  readonly help: string;
+}) {
+  return (
+    <span className="field-label">
+      {label}
+      <button
+        type="button"
+        className="field-help"
+        title={help}
+        aria-label={`${label}: ${help}`}
+      >
+        ?
+      </button>
+    </span>
   );
 }
 
@@ -326,11 +371,13 @@ function RequirementForm({
   project,
   copy,
   onUpdate,
+  focusField,
 }: {
   readonly requirement: Requirement;
   readonly project: Project;
   readonly copy: RequirementCopy;
   readonly onUpdate: (changes: Partial<Requirement>) => void;
+  readonly focusField?: RequirementField;
 }) {
   return (
     <section className="panel requirement-form">
@@ -342,15 +389,17 @@ function RequirementForm({
         <span className="status-pill">{requirement.status}</span>
       </div>
       <label>
-        {copy('title')}
+        <FieldLabel label={copy('title')} help={copy('helpRequirementTitle')} />
         <input
+          autoFocus={focusField === 'title'}
           value={requirement.title}
           onChange={(event) => onUpdate({ title: event.target.value })}
         />
       </label>
       <label>
-        {copy('statement')}
+        <FieldLabel label={copy('statement')} help={copy('helpStatement')} />
         <textarea
+          autoFocus={focusField === 'statement'}
           rows={5}
           value={requirement.statement}
           onChange={(event) => onUpdate({ statement: event.target.value })}
@@ -359,7 +408,7 @@ function RequirementForm({
       </label>
       <div className="two-col">
         <label>
-          {copy('type')}
+          <FieldLabel label={copy('type')} help={copy('helpType')} />
           <select
             value={requirement.type}
             onChange={(event) =>
@@ -372,7 +421,7 @@ function RequirementForm({
           </select>
         </label>
         <label>
-          {copy('priority')}
+          <FieldLabel label={copy('priority')} help={copy('helpPriority')} />
           <select
             value={requirement.priority}
             onChange={(event) =>
@@ -387,7 +436,7 @@ function RequirementForm({
           </select>
         </label>
         <label>
-          {copy('status')}
+          <FieldLabel label={copy('status')} help={copy('helpStatus')} />
           <select
             value={requirement.status}
             onChange={(event) =>
@@ -401,8 +450,12 @@ function RequirementForm({
           </select>
         </label>
         <label>
-          {copy('verification')}
+          <FieldLabel
+            label={copy('verification')}
+            help={copy('helpVerification')}
+          />
           <select
+            autoFocus={focusField === 'verificationMethod'}
             value={requirement.verificationMethod ?? ''}
             onChange={(event) =>
               onUpdate({
@@ -420,16 +473,21 @@ function RequirementForm({
         </label>
       </div>
       <label>
-        {copy('source')}
+        <FieldLabel label={copy('source')} help={copy('helpSource')} />
         <input
+          autoFocus={focusField === 'source'}
           value={requirement.source}
           onChange={(event) => onUpdate({ source: event.target.value })}
           placeholder={copy('sourcePlaceholder')}
         />
       </label>
       <label>
-        {copy('acceptanceCriteria')}
+        <FieldLabel
+          label={copy('acceptanceCriteria')}
+          help={copy('helpAcceptanceCriteria')}
+        />
         <textarea
+          autoFocus={focusField === 'acceptanceCriteria'}
           rows={3}
           value={requirement.acceptanceCriteria}
           onChange={(event) =>
@@ -438,7 +496,7 @@ function RequirementForm({
         />
       </label>
       <label>
-        {copy('rationale')}
+        <FieldLabel label={copy('rationale')} help={copy('helpRationale')} />
         <textarea
           rows={2}
           value={requirement.rationale}
@@ -446,7 +504,10 @@ function RequirementForm({
         />
       </label>
       <label>
-        {copy('stakeholderNeeds')}
+        <FieldLabel
+          label={copy('stakeholderNeeds')}
+          help={copy('helpStakeholderNeeds')}
+        />
         <select
           multiple
           value={requirement.needIds}
@@ -467,8 +528,12 @@ function RequirementForm({
       </label>
       <p className="help-text">{copy('selectionHelp')}</p>
       <label>
-        {copy('relatedRequirements')}
+        <FieldLabel
+          label={copy('relatedRequirements')}
+          help={copy('helpRelatedRequirements')}
+        />
         <select
+          autoFocus={focusField === 'relatedRequirementIds'}
           multiple
           value={requirement.relatedRequirementIds}
           onChange={(event) =>
@@ -483,13 +548,16 @@ function RequirementForm({
             .filter((item) => item.id !== requirement.id)
             .map((item) => (
               <option key={item.id} value={item.id}>
-                {item.id} — {item.title || 'Untitled requirement'}
+                {item.id} — {item.title || copy('noValue')}
               </option>
             ))}
         </select>
       </label>
       <label>
-        {copy('verificationRecords')}
+        <FieldLabel
+          label={copy('verificationRecords')}
+          help={copy('helpVerificationRecords')}
+        />
         <select
           multiple
           value={requirement.verificationRecordIds}

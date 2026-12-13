@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   createProjectDraft,
   createExampleProject,
+  changeRequirementType,
   detectRequirementCycles,
   nextRequirementId,
   removeRequirement,
@@ -19,7 +20,7 @@ test('creates an SRS project with the suggested profile sections', () => {
 
 test('creates a complete deterministic example project', () => {
   const project = createExampleProject();
-  assert.equal(project.requirements.length, 15);
+  assert.equal(project.requirements.length, 18);
   assert.equal(project.needs.length, 5);
   assert.equal(project.title, 'SRS Tool Product Requirements');
   assert.equal(project.requirements[0]?.internalId, 'example-internal-001');
@@ -53,6 +54,22 @@ test('uses type-specific identifiers in the example project', () => {
     project.requirements.find((item) => item.type === 'constraint')?.id,
     'CR-001',
   );
+  assert.equal(
+    project.requirements.find(
+      (item) => item.title === 'Use Simplified Technical English',
+    )?.id,
+    'CR-002',
+  );
+});
+
+test('renames an existing requirement when its type changes', () => {
+  const project = createExampleProject();
+  const changed = changeRequirementType(project, 'FR-011', 'constraint');
+  const requirement = changed.requirements.find(
+    ({ internalId }) => internalId === 'example-internal-016',
+  );
+  assert.equal(requirement?.id, 'CR-003');
+  assert.equal(requirement?.type, 'constraint');
 });
 
 test('reports missing verification and acceptance data', () => {

@@ -1,5 +1,6 @@
 import { type Project, type ReviewDecision } from '@srs/domain';
 import { useTranslation } from '../../shared/i18n';
+import { ActionButton, PageHeader } from '../../shared/ui';
 
 export function Reviews({
   project,
@@ -13,13 +14,15 @@ export function Reviews({
   const { t } = useTranslation();
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">{t('humanReview')}</p>
-          <h2>{t('recordDecisions')}</h2>
-        </div>
-        <button onClick={addReviewDecision}>{t('addReviewDecision')}</button>
-      </div>
+      <PageHeader
+        eyebrow={t('humanReview')}
+        title={t('recordDecisions')}
+        actions={
+          <ActionButton onClick={addReviewDecision}>
+            {t('addReviewDecision')}
+          </ActionButton>
+        }
+      />
       <section className="panel">
         <p className="muted">{t('reviewHelp')}</p>
         {project.reviewDecisions.length === 0 ? (
@@ -29,7 +32,7 @@ export function Reviews({
             <div className="review-row" key={review.id}>
               <strong>{review.id}</strong>
               <input
-                aria-label={`Reviewer ${index + 1}`}
+                aria-label={`${t('reviewerField')} ${index + 1}`}
                 value={review.reviewer}
                 placeholder={t('reviewer')}
                 onChange={(event) =>
@@ -66,7 +69,7 @@ export function Reviews({
                 ))}
               </select>
               <select
-                aria-label={`Decision ${index + 1}`}
+                aria-label={`${t('decisionField')} ${index + 1}`}
                 value={review.decision}
                 onChange={(event) =>
                   updateProject({
@@ -83,11 +86,11 @@ export function Reviews({
                 }
               >
                 <option value="accepted">{t('accepted')}</option>
-                <option value="rejected">Rejected</option>
+                <option value="rejected">{t('rejected')}</option>
                 <option value="needs-change">{t('needsChange')}</option>
               </select>
               <textarea
-                aria-label={`Rationale ${index + 1}`}
+                aria-label={`${t('rationaleField')} ${index + 1}`}
                 rows={2}
                 value={review.rationale}
                 placeholder={t('rationale')}
@@ -115,7 +118,7 @@ export function Reviews({
               <strong>{waiver.ruleId}</strong>
               <span>{waiver.location}</span>
               <input
-                aria-label={`Waiver ${index + 1} rationale`}
+                aria-label={`${t('waiverRationaleField')} ${index + 1}`}
                 value={waiver.rationale}
                 onChange={(event) =>
                   updateProject({

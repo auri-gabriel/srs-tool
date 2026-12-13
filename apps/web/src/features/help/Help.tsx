@@ -1,15 +1,11 @@
 import { useTranslation } from '../../shared/i18n';
+import { PageHeader } from '../../shared/ui';
 
 export function Help() {
   const { t } = useTranslation();
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">{t('help')}</p>
-          <h2>{t('helpTitle')}</h2>
-        </div>
-      </div>
+      <PageHeader eyebrow={t('help')} title={t('helpTitle')} />
       <section className="panel help-introduction">
         <p>{t('helpIntro')}</p>
       </section>

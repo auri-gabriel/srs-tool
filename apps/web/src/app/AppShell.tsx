@@ -1,5 +1,5 @@
-import { serializeMarkdown } from '@srs/domain';
 import { ProjectManagementScreen } from '../features/projects/ProjectManagementScreen';
+import { ExportReviewDialog } from '../features/exports/ExportReviewDialog';
 import {
   Requirements,
   type RequirementCopy,
@@ -10,6 +10,7 @@ import { Revisions } from '../features/revisions/Revisions';
 import { Reviews } from '../features/reviews/Reviews';
 import { Traceability } from '../features/traceability/Traceability';
 import { type Language } from '../shared/i18n';
+import { ActionButton } from '../shared/ui';
 import { type AppController } from './appController';
 
 export function AppShell({ controller }: { controller: AppController }) {
@@ -23,11 +24,16 @@ export function AppShell({ controller }: { controller: AppController }) {
     view,
     setView,
     findings,
+    isExportReviewOpen,
     message,
     managementCopy,
     selected,
+    selectedField,
     setIsProjectOpen,
     setSelectedId,
+    selectRequirement,
+    openRequirementField,
+    setSelectedField,
     updateProject,
     updateRequirement,
     deleteRequirement,
@@ -39,9 +45,14 @@ export function AppShell({ controller }: { controller: AppController }) {
     addReviewDecision,
     addWaiver,
     download,
+    requestMarkdownExport,
+    cancelMarkdownExport,
+    confirmMarkdownExport,
     saveRevision,
     archiveProject,
     openProject,
+    exportProject,
+    importProjectFile,
   } = controller;
 
   if (!isProjectOpen) {
@@ -55,20 +66,26 @@ export function AppShell({ controller }: { controller: AppController }) {
         onCreateExample={createExampleProject}
         onOpen={openProject}
         onArchive={archiveProject}
+        onExport={exportProject}
+        onImport={importProjectFile}
+        message={message}
       />
     );
   }
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div>
+        <div className="topbar-brand">
           <p className="eyebrow">{t('workspace')}</p>
-          <h1>{project.title || 'Untitled SRS project'}</h1>
+          <h1>{project.title || t('untitledProject')}</h1>
         </div>
-        <div className="top-actions">
-          <button className="secondary" onClick={() => setIsProjectOpen(false)}>
+        <div className="topbar-actions">
+          <ActionButton
+            variant="secondary"
+            onClick={() => setIsProjectOpen(false)}
+          >
             {t('backToProjects')}
-          </button>
+          </ActionButton>
           <label className="language-control">
             {t('language')}
             <select
@@ -80,21 +97,22 @@ export function AppShell({ controller }: { controller: AppController }) {
               <option value="pt-BR">{t('portuguese')}</option>
             </select>
           </label>
-          <button
-            className="secondary"
-            onClick={() =>
-              download(
-                serializeMarkdown(project),
-                'srs-specification.md',
-                'text/markdown',
-              )
-            }
-          >
+          <ActionButton variant="secondary" onClick={requestMarkdownExport}>
             {t('exportMarkdown')}
-          </button>
-          <button onClick={saveRevision}>{t('saveRevision')}</button>
+          </ActionButton>
+          <ActionButton onClick={saveRevision}>
+            {t('saveRevision')}
+          </ActionButton>
         </div>
       </header>
+      {isExportReviewOpen && (
+        <ExportReviewDialog
+          findings={findings}
+          copy={t}
+          onCancel={cancelMarkdownExport}
+          onConfirm={confirmMarkdownExport}
+        />
+      )}
       <div className="layout">
         <aside className="sidebar" aria-label={t('document')}>
           <p className="sidebar-title">{t('document')}</p>
@@ -144,9 +162,13 @@ export function AppShell({ controller }: { controller: AppController }) {
             <Requirements
               project={project}
               selected={selected}
+              focusField={selectedField}
               copy={t as RequirementCopy}
-              onSelect={setSelectedId}
-              onCloseEditor={() => setSelectedId(undefined)}
+              onSelect={selectRequirement}
+              onCloseEditor={() => {
+                setSelectedId(undefined);
+                setSelectedField(undefined);
+              }}
               onAdd={addRequirement}
               onUpdate={updateRequirement}
               onDelete={deleteRequirement}
@@ -159,6 +181,7 @@ export function AppShell({ controller }: { controller: AppController }) {
               updateProject={updateProject}
               addVerificationRecord={addVerificationRecord}
               addWaiver={addWaiver}
+              onOpenRequirement={openRequirementField}
             />
           )}
           {view === 'reviews' && (

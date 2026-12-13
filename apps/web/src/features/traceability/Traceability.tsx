@@ -5,6 +5,8 @@ import {
   type VerificationStatus,
 } from '@srs/domain';
 import { useTranslation, type Translation } from '../../shared/i18n';
+import type { RequirementField } from '../requirements/requirementFields';
+import { ActionButton, PageHeader } from '../../shared/ui';
 
 function localizedFindingMessage(
   finding: ReturnType<typeof validateProject>[number],
@@ -30,28 +32,43 @@ function localizedFindingMessage(
   }
 }
 
+function fieldForFinding(ruleId: string): RequirementField | undefined {
+  switch (ruleId) {
+    case 'REQ-CONTENT':
+      return 'title';
+    case 'REQ-SOURCE':
+      return 'source';
+    case 'REQ-ACCEPTANCE':
+      return 'acceptanceCriteria';
+    case 'REQ-VERIFICATION':
+      return 'verificationMethod';
+    case 'LINK-DANGLING':
+    case 'LINK-CYCLE':
+      return 'relatedRequirementIds';
+    default:
+      return undefined;
+  }
+}
+
 export function Traceability({
   project,
   findings,
   updateProject,
   addVerificationRecord,
   addWaiver,
+  onOpenRequirement,
 }: {
   project: Project;
   findings: ReturnType<typeof validateProject>;
   updateProject: (changes: Partial<Project>) => void;
   addVerificationRecord: () => void;
   addWaiver: (ruleId: string, location: string) => void;
+  onOpenRequirement: (requirementId: string, field: RequirementField) => void;
 }) {
   const { t } = useTranslation();
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">{t('qualityCoverage')}</p>
-          <h2>{t('reviewEvidence')}</h2>
-        </div>
-      </div>
+      <PageHeader eyebrow={t('qualityCoverage')} title={t('reviewEvidence')} />
       <section className="panel">
         <div className="section-heading">
           <div>
@@ -68,7 +85,7 @@ export function Traceability({
                 className={`finding ${finding.severity}`}
                 key={finding.id}
               >
-                <strong>{finding.severity}</strong>
+                <strong>{t(finding.severity)}</strong>
                 <div>
                   <b>{localizedFindingMessage(finding, t)}</b>
                   <p>
@@ -78,16 +95,34 @@ export function Traceability({
                   </p>
                 </div>
                 {!finding.waived && (
-                  <button
-                    className="small-button secondary"
+                  <ActionButton
+                    variant="secondary"
+                    className="small-button"
                     onClick={() => addWaiver(finding.ruleId, finding.location)}
                   >
                     {t('recordWaiver')}
-                  </button>
+                  </ActionButton>
                 )}
                 {finding.waived && (
                   <span className="waived-label">{t('waived')}</span>
                 )}
+                {fieldForFinding(finding.ruleId) &&
+                  project.requirements.some(
+                    (requirement) => requirement.id === finding.location,
+                  ) && (
+                    <ActionButton
+                      variant="secondary"
+                      className="small-button"
+                      onClick={() =>
+                        onOpenRequirement(
+                          finding.location,
+                          fieldForFinding(finding.ruleId)!,
+                        )
+                      }
+                    >
+                      {t('quickFix')}
+                    </ActionButton>
+                  )}
               </article>
             ))}
           </div>
@@ -99,9 +134,9 @@ export function Traceability({
             <h3>{t('verificationRecords')}</h3>
             <p className="muted">{t('keepEvidence')}</p>
           </div>
-          <button className="secondary" onClick={addVerificationRecord}>
+          <ActionButton variant="secondary" onClick={addVerificationRecord}>
             {t('addRecord')}
-          </button>
+          </ActionButton>
         </div>
         {project.verificationRecords.length === 0 ? (
           <p className="muted">{t('noRecords')}</p>
@@ -110,7 +145,7 @@ export function Traceability({
             <div className="verification-row" key={record.id}>
               <strong>{record.id}</strong>
               <input
-                aria-label={`Verification ${index + 1} title`}
+                aria-label={`${t('verificationTitleField')} ${index + 1}`}
                 value={record.title}
                 onChange={(event) =>
                   updateProject({
@@ -124,7 +159,7 @@ export function Traceability({
                 }
               />
               <select
-                aria-label={`Verification ${index + 1} method`}
+                aria-label={`${t('verificationMethodField')} ${index + 1}`}
                 value={record.method}
                 onChange={(event) =>
                   updateProject({
@@ -140,13 +175,13 @@ export function Traceability({
                   })
                 }
               >
-                <option value="test">Test</option>
-                <option value="inspection">Inspection</option>
-                <option value="analysis">Analysis</option>
-                <option value="demonstration">Demonstration</option>
+                <option value="test">{t('test')}</option>
+                <option value="inspection">{t('inspection')}</option>
+                <option value="analysis">{t('analysis')}</option>
+                <option value="demonstration">{t('demonstration')}</option>
               </select>
               <select
-                aria-label={`Verification ${index + 1} status`}
+                aria-label={`${t('verificationStatusField')} ${index + 1}`}
                 value={record.status}
                 onChange={(event) =>
                   updateProject({
@@ -162,10 +197,10 @@ export function Traceability({
                   })
                 }
               >
-                <option value="planned">Planned</option>
-                <option value="passed">Passed</option>
-                <option value="failed">Failed</option>
-                <option value="blocked">Blocked</option>
+                <option value="planned">{t('planned')}</option>
+                <option value="passed">{t('passed')}</option>
+                <option value="failed">{t('failed')}</option>
+                <option value="blocked">{t('blocked')}</option>
               </select>
             </div>
           ))
@@ -187,8 +222,12 @@ export function Traceability({
               {project.requirements.map((item) => (
                 <tr key={item.id}>
                   <th>{item.id}</th>
-                  <td>{item.needIds.join(', ') || 'Missing'}</td>
-                  <td>{item.verificationMethod ?? 'Missing'}</td>
+                  <td>{item.needIds.join(', ') || t('missing')}</td>
+                  <td>
+                    {item.verificationMethod
+                      ? t(item.verificationMethod)
+                      : t('missing')}
+                  </td>
                   <td>
                     {item.needIds.length > 0 && item.verificationMethod
                       ? t('covered')

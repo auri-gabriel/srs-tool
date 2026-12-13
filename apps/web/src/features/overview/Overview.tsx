@@ -1,5 +1,6 @@
 import type { Project } from '@srs/domain';
 import { useTranslation } from '../../shared/i18n';
+import { ActionButton, PageHeader } from '../../shared/ui';
 
 export function Overview({
   project,
@@ -13,13 +14,11 @@ export function Overview({
   const { t } = useTranslation();
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">{t('projectContext')}</p>
-          <h2>{t('projectFrame')}</h2>
-        </div>
-        <span className="status-pill">{t('localDraft')}</span>
-      </div>
+      <PageHeader
+        eyebrow={t('projectContext')}
+        title={t('projectFrame')}
+        actions={<span className="status-pill">{t('localDraft')}</span>}
+      />
       <section className="panel form-grid">
         <label>
           {t('projectTitle')}
@@ -34,7 +33,7 @@ export function Overview({
             rows={4}
             value={project.scope}
             onChange={(event) => updateProject({ scope: event.target.value })}
-            placeholder="State what this specification covers and excludes."
+            placeholder={t('scopePlaceholder')}
           />
         </label>
         <label>
@@ -76,9 +75,9 @@ export function Overview({
             <p className="eyebrow">{t('traceabilityInputs')}</p>
             <h3>{t('stakeholderNeeds')}</h3>
           </div>
-          <button className="secondary" onClick={addNeed}>
+          <ActionButton variant="secondary" onClick={addNeed}>
             {t('addNeed')}
-          </button>
+          </ActionButton>
         </div>
         {project.needs.length === 0 ? (
           <p className="muted">{t('needHelp')}</p>
@@ -87,7 +86,7 @@ export function Overview({
             <div className="inline-row" key={need.id}>
               <strong>{need.id}</strong>
               <input
-                aria-label={`Need ${index + 1} statement`}
+                aria-label={`${t('needStatementField')} ${index + 1}`}
                 value={need.statement}
                 onChange={(event) =>
                   updateProject({
@@ -100,7 +99,7 @@ export function Overview({
                 }
               />
               <input
-                aria-label={`Need ${index + 1} source`}
+                aria-label={`${t('needSourceField')} ${index + 1}`}
                 value={need.source}
                 placeholder={t('source')}
                 onChange={(event) =>
@@ -131,7 +130,7 @@ export function Overview({
               <div className="section-editor" key={section.id}>
                 <strong>{index + 1}</strong>
                 <input
-                  aria-label={`Section ${index + 1} title`}
+                  aria-label={`${t('sectionTitleField')} ${index + 1}`}
                   value={section.title}
                   onChange={(event) =>
                     updateProject({
@@ -144,7 +143,7 @@ export function Overview({
                   }
                 />
                 <textarea
-                  aria-label={`Section ${index + 1} description`}
+                  aria-label={`${t('sectionDescriptionField')} ${index + 1}`}
                   rows={2}
                   value={section.description}
                   placeholder={t('sectionPurpose')}
@@ -161,15 +160,15 @@ export function Overview({
               </div>
             ))}
         </div>
-        <button
-          className="secondary"
+        <ActionButton
+          variant="secondary"
           onClick={() =>
             updateProject({
               sections: [
                 ...project.sections,
                 {
                   id: `section-${project.sections.length + 1}`,
-                  title: 'New section',
+                  title: t('newSection'),
                   description: '',
                   order: project.sections.length + 1,
                 },
@@ -178,7 +177,7 @@ export function Overview({
           }
         >
           {t('addSection')}
-        </button>
+        </ActionButton>
       </section>
       <section className="panel archive-panel">
         <div>
@@ -188,12 +187,12 @@ export function Overview({
           </h3>
           <p className="muted">{t('archivedHelp')}</p>
         </div>
-        <button
-          className="secondary"
+        <ActionButton
+          variant="secondary"
           onClick={() => updateProject({ archived: !project.archived })}
         >
           {project.archived ? t('restoreProject') : t('archiveProject')}
-        </button>
+        </ActionButton>
       </section>
     </>
   );

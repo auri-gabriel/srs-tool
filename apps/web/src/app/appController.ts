@@ -3,6 +3,7 @@ import {
   createExampleProject,
   createRevision,
   removeRequirement as removeRequirementFromProject,
+  serializeMarkdown,
   validateProject,
   type Project,
   type Requirement,
@@ -19,10 +20,13 @@ import {
 import {
   createLocalProject,
   loadProjects,
+  parseProjectFile,
   saveProjects,
+  serializeProjectFile,
   upsertProject,
 } from '../features/projects/projectStore';
 import type { ProjectManagementCopy } from '../features/projects/ProjectManagementScreen';
+import type { RequirementField } from '../features/requirements/requirementFields';
 
 export type WorkspaceView =
   | 'overview'
@@ -41,6 +45,8 @@ export function useAppController() {
   );
   const [view, setView] = useState<WorkspaceView>('overview');
   const [selectedId, setSelectedId] = useState<string>();
+  const [selectedField, setSelectedField] = useState<RequirementField>();
+  const [isExportReviewOpen, setIsExportReviewOpen] = useState(false);
   const [message, setMessage] = useState(t('changesSaved'));
   const findings = useMemo(() => validateProject(project), [project]);
   const selected = project.requirements.find(({ id }) => id === selectedId);
@@ -72,12 +78,14 @@ export function useAppController() {
     if (!selected) return;
     setProject((current) => removeRequirementFromProject(current, selected.id));
     setSelectedId(undefined);
+    setSelectedField(undefined);
     setMessage(`${t('requirementDeleted')}: ${selected.id}.`);
   };
 
   const openProject = (nextProject: Project) => {
     setProject(nextProject);
     setSelectedId(undefined);
+    setSelectedField(undefined);
     setIsProjectOpen(true);
     setView('overview');
   };
@@ -89,6 +97,21 @@ export function useAppController() {
       requirements: [...current.requirements, requirement],
     }));
     setSelectedId(requirement.id);
+    setSelectedField(undefined);
+    setView('requirements');
+  };
+
+  const selectRequirement = (id: string) => {
+    setSelectedId(id);
+    setSelectedField(undefined);
+  };
+
+  const openRequirementField = (
+    requirementId: string,
+    field: RequirementField,
+  ) => {
+    setSelectedId(requirementId);
+    setSelectedField(field);
     setView('requirements');
   };
 
@@ -130,6 +153,17 @@ export function useAppController() {
     URL.revokeObjectURL(url);
   };
 
+  const requestMarkdownExport = () => setIsExportReviewOpen(true);
+  const cancelMarkdownExport = () => setIsExportReviewOpen(false);
+  const confirmMarkdownExport = () => {
+    download(
+      serializeMarkdown(project),
+      'srs-specification.md',
+      'text/markdown',
+    );
+    setIsExportReviewOpen(false);
+  };
+
   const saveRevision = () => {
     const revision = createRevision(
       project,
@@ -149,6 +183,25 @@ export function useAppController() {
     if (target.id === project.id) setIsProjectOpen(false);
   };
 
+  const exportProject = (target: Project) => {
+    download(
+      serializeProjectFile(target),
+      `${target.id}.srs-project.json`,
+      'application/json',
+    );
+  };
+
+  const importProjectFile = async (file: File) => {
+    try {
+      const imported = parseProjectFile(await file.text());
+      openProject(imported);
+      setMessage(`${t('projectImported')}: ${imported.title}.`);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : t('importFailed');
+      setMessage(`${t('importFailed')}: ${reason}`);
+    }
+  };
+
   const managementCopy: ProjectManagementCopy = {
     eyebrow: t('projectManagement'),
     title: t('projectManagement'),
@@ -160,6 +213,12 @@ export function useAppController() {
     openProject: t('openProject'),
     restoreProject: t('restoreProject'),
     archiveProject: t('archiveProject'),
+    exportProject: t('exportProject'),
+    importProject: t('importProject'),
+    projectFileHelp: t('projectFileHelp'),
+    message,
+    untitledProject: t('untitledProject'),
+    noValue: t('noValue'),
     noProjects: t('noProjects'),
     requirements: t('projectRequirements'),
     revisions: t('projectRevisions'),
@@ -180,11 +239,16 @@ export function useAppController() {
     view,
     setView,
     selected,
+    selectedField,
     findings,
+    isExportReviewOpen,
     message,
     managementCopy,
     setIsProjectOpen,
     setSelectedId,
+    selectRequirement,
+    openRequirementField,
+    setSelectedField,
     updateProject,
     updateRequirement,
     deleteRequirement,
@@ -197,8 +261,13 @@ export function useAppController() {
     addReviewDecision,
     addWaiver,
     download,
+    requestMarkdownExport,
+    cancelMarkdownExport,
+    confirmMarkdownExport,
     saveRevision,
     archiveProject,
+    exportProject,
+    importProjectFile,
   };
 }
 

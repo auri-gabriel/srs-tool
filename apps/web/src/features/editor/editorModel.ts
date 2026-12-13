@@ -1,4 +1,5 @@
 import {
+  changeRequirementType,
   nextRequirementId,
   type Project,
   type Requirement,
@@ -29,7 +30,31 @@ export function updateRequirement(
   requirementId: string,
   changes: Partial<Requirement>,
 ): Project {
-  return {
+  const currentRequirement = project.requirements.find(
+    ({ id }) => id === requirementId,
+  );
+  if (
+    changes.type &&
+    currentRequirement &&
+    changes.type !== currentRequirement.type
+  ) {
+    const { type: nextType, ...otherChanges } = changes;
+    const updatedProject = {
+      ...project,
+      requirements: project.requirements.map((requirement) =>
+        requirement.id === requirementId
+          ? {
+              ...requirement,
+              ...otherChanges,
+              internalId: requirement.internalId,
+            }
+          : requirement,
+      ),
+    };
+    return changeRequirementType(updatedProject, requirementId, nextType);
+  }
+
+  const nextProject = {
     ...project,
     requirements: project.requirements.map((requirement) =>
       requirement.id === requirementId
@@ -37,6 +62,10 @@ export function updateRequirement(
         : requirement,
     ),
   };
+  if (changes.type) {
+    return changeRequirementType(nextProject, requirementId, changes.type);
+  }
+  return nextProject;
 }
 
 export function addStakeholderNeed(
