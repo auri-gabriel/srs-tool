@@ -200,6 +200,12 @@ export const translations = {
     requirementClassification: 'Classification',
     requirementEvidence: 'Evidence and traceability',
     doneEditing: 'Done editing',
+    deleteRequirement: 'Delete requirement',
+    confirmDeleteRequirement: 'Delete this requirement?',
+    confirmDeleteRequirementHelp:
+      'This removes the requirement and clears links to it from the project.',
+    cancelDelete: 'Cancel',
+    requirementDeleted: 'Requirement deleted',
   },
   'pt-BR': {
     language: 'Idioma',
@@ -398,6 +404,12 @@ export const translations = {
     requirementClassification: 'Classificação',
     requirementEvidence: 'Evidências e rastreabilidade',
     doneEditing: 'Concluir edição',
+    deleteRequirement: 'Excluir requisito',
+    confirmDeleteRequirement: 'Excluir este requisito?',
+    confirmDeleteRequirementHelp:
+      'Isso remove o requisito e limpa os vínculos com ele no projeto.',
+    cancelDelete: 'Cancelar',
+    requirementDeleted: 'Requisito excluído',
   },
 } as const;
 type TranslationKey = keyof typeof translations.en;

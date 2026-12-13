@@ -21,6 +21,7 @@ Acceptance criteria:
 - The web entry point only bootstraps React, localization and the application component.
 - Application state commands and workspace rendering are separated into the app controller and app shell.
 - Requirement identifiers use independent `FR`, `QR`, and `CR` sequences for functional, quality, and constraint requirements.
+- Requirement editing supports confirmed deletion with traceability cleanup.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
 
 Risks:
@@ -39,6 +40,7 @@ Completed cycles:
 7. Reduced the web entry point to a bootstrap and moved application orchestration into the app layer.
 8. Separated application state coordination from workspace rendering.
 9. Standardized type-specific requirement identifiers and updated the example project constraint identifier.
+10. Added confirmed requirement deletion with cleanup of related links, review assignments and waivers.
 
 Next milestones:
 

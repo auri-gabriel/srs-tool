@@ -5,6 +5,7 @@ import {
   createExampleProject,
   detectRequirementCycles,
   nextRequirementId,
+  removeRequirement,
   serializeMarkdown,
   validateProject,
   type Requirement,
@@ -86,6 +87,50 @@ test('reports missing verification and acceptance data', () => {
         ruleId === 'REQ-ACCEPTANCE' && location === 'REQ-001',
     ),
   );
+});
+
+test('removes a requirement and cleans project links to it', () => {
+  const project = createProjectDraft();
+  const first = {
+    ...project.requirements[0],
+    id: 'FR-001',
+    relatedRequirementIds: ['FR-002'],
+  } as Requirement;
+  const second = {
+    ...project.requirements[0],
+    id: 'FR-002',
+    relatedRequirementIds: ['FR-001'],
+  } as Requirement;
+  const linkedProject = {
+    ...project,
+    requirements: [first, second],
+    reviewDecisions: [
+      {
+        id: 'REVIEW-001',
+        requirementId: 'FR-001',
+        reviewer: '',
+        decision: 'needs-change' as const,
+        rationale: '',
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+    ],
+    waivers: [
+      {
+        id: 'WAIVER-001',
+        ruleId: 'REQ-SOURCE',
+        location: 'FR-001',
+        rationale: 'Accepted for the test.',
+      },
+    ],
+  };
+  const result = removeRequirement(linkedProject, 'FR-001');
+  assert.deepEqual(
+    result.requirements.map(({ id }) => id),
+    ['FR-002'],
+  );
+  assert.deepEqual(result.requirements[0]?.relatedRequirementIds, []);
+  assert.equal(result.reviewDecisions[0]?.requirementId, undefined);
+  assert.deepEqual(result.waivers, []);
 });
 
 test('serializes the same project to deterministic markdown', () => {

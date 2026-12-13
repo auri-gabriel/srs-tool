@@ -47,6 +47,10 @@ type RequirementTranslationKey =
   | 'requirementEditor'
   | 'requirementEditorHelp'
   | 'doneEditing'
+  | 'deleteRequirement'
+  | 'confirmDeleteRequirement'
+  | 'confirmDeleteRequirementHelp'
+  | 'cancelDelete'
   | 'requirementDetails'
   | 'statement'
   | 'oneClearObligation'
@@ -74,6 +78,7 @@ type RequirementsProps = {
   readonly onCloseEditor: () => void;
   readonly onAdd: () => void;
   readonly onUpdate: (changes: Partial<Requirement>) => void;
+  readonly onDelete: () => void;
 };
 
 export function Requirements({
@@ -84,6 +89,7 @@ export function Requirements({
   onCloseEditor,
   onAdd,
   onUpdate,
+  onDelete,
 }: RequirementsProps) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -97,6 +103,7 @@ export function Requirements({
         project={project}
         copy={copy}
         onUpdate={onUpdate}
+        onDelete={onDelete}
         onClose={onCloseEditor}
       />
     );
@@ -244,14 +251,18 @@ function RequirementEditor({
   project,
   copy,
   onUpdate,
+  onDelete,
   onClose,
 }: {
   readonly requirement: Requirement;
   readonly project: Project;
   readonly copy: RequirementCopy;
   readonly onUpdate: (changes: Partial<Requirement>) => void;
+  readonly onDelete: () => void;
   readonly onClose: () => void;
 }) {
+  const [isDeleteConfirmationVisible, setIsDeleteConfirmationVisible] =
+    useState(false);
   return (
     <div className="requirement-editor-view">
       <div className="editor-view-heading">
@@ -265,10 +276,41 @@ function RequirementEditor({
           </h2>
           <p className="muted">{copy('requirementEditorHelp')}</p>
         </div>
-        <button className="secondary" onClick={onClose}>
-          {copy('doneEditing')}
-        </button>
+        <div className="editor-actions">
+          <button
+            className="danger secondary"
+            onClick={() => setIsDeleteConfirmationVisible(true)}
+          >
+            {copy('deleteRequirement')}
+          </button>
+          <button className="secondary" onClick={onClose}>
+            {copy('doneEditing')}
+          </button>
+        </div>
       </div>
+      {isDeleteConfirmationVisible && (
+        <section
+          className="delete-confirmation"
+          role="alertdialog"
+          aria-live="assertive"
+        >
+          <div>
+            <strong>{copy('confirmDeleteRequirement')}</strong>
+            <p>{copy('confirmDeleteRequirementHelp')}</p>
+          </div>
+          <div className="editor-actions">
+            <button
+              className="secondary"
+              onClick={() => setIsDeleteConfirmationVisible(false)}
+            >
+              {copy('cancelDelete')}
+            </button>
+            <button className="danger" onClick={onDelete}>
+              {copy('deleteRequirement')}
+            </button>
+          </div>
+        </section>
+      )}
       <RequirementForm
         requirement={requirement}
         project={project}

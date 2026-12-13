@@ -30,6 +30,7 @@ export function AppShell({ controller }: { controller: AppController }) {
     setSelectedId,
     updateProject,
     updateRequirement,
+    deleteRequirement,
     createProject,
     createExampleProject,
     addRequirement,
@@ -148,6 +149,7 @@ export function AppShell({ controller }: { controller: AppController }) {
               onCloseEditor={() => setSelectedId(undefined)}
               onAdd={addRequirement}
               onUpdate={updateRequirement}
+              onDelete={deleteRequirement}
             />
           )}
           {view === 'traceability' && (

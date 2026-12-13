@@ -271,6 +271,35 @@ select[multiple] {
   margin: 0;
   max-width: 680px;
 }
+.editor-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.danger {
+  background: #b42318;
+  color: #fff;
+}
+.danger.secondary {
+  background: #fff1f0;
+  color: #a21b12;
+}
+.delete-confirmation {
+  align-items: center;
+  background: #fff7ed;
+  border: 1px solid #f1b87a;
+  border-radius: 0.6rem;
+  color: #7a2e0b;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+}
+.delete-confirmation p {
+  margin: 0.2rem 0 0;
+}
 .back-button {
   background: transparent;
   color: #176b87;

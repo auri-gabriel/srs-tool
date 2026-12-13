@@ -460,6 +460,31 @@ export function nextRequirementId(
   return `${prefix}-${String(Math.max(0, ...numbers) + 1).padStart(3, '0')}`;
 }
 
+export function removeRequirement(
+  project: Project,
+  requirementId: string,
+): Project {
+  return {
+    ...project,
+    requirements: project.requirements
+      .filter((requirement) => requirement.id !== requirementId)
+      .map((requirement) => ({
+        ...requirement,
+        relatedRequirementIds: requirement.relatedRequirementIds.filter(
+          (id) => id !== requirementId,
+        ),
+      })),
+    reviewDecisions: project.reviewDecisions.map((decision) =>
+      decision.requirementId === requirementId
+        ? { ...decision, requirementId: undefined }
+        : decision,
+    ),
+    waivers: project.waivers.filter(
+      (waiver) => waiver.location !== requirementId,
+    ),
+  };
+}
+
 export function detectRequirementCycles(
   requirements: readonly Requirement[],
 ): readonly (readonly string[])[] {

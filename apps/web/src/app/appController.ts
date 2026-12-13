@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   createExampleProject,
   createRevision,
+  removeRequirement as removeRequirementFromProject,
   validateProject,
   type Project,
   type Requirement,
@@ -65,6 +66,13 @@ export function useAppController() {
     setProject((current) =>
       updateRequirementInProject(current, selected.id, changes),
     );
+  };
+
+  const deleteRequirement = () => {
+    if (!selected) return;
+    setProject((current) => removeRequirementFromProject(current, selected.id));
+    setSelectedId(undefined);
+    setMessage(`${t('requirementDeleted')}: ${selected.id}.`);
   };
 
   const openProject = (nextProject: Project) => {
@@ -179,6 +187,7 @@ export function useAppController() {
     setSelectedId,
     updateProject,
     updateRequirement,
+    deleteRequirement,
     openProject,
     createProject: () => openProject(createLocalProject()),
     createExampleProject: () => openProject(createExampleProject()),
