@@ -28,6 +28,7 @@ test('reports missing verification and acceptance data', () => {
     ...createProjectDraft(),
     requirements: [
       {
+        internalId: 'internal-1',
         id: 'REQ-001',
         title: 'Login',
         statement: 'The system shall authenticate users.',
@@ -63,14 +64,23 @@ test('serializes the same project to deterministic markdown', () => {
     ...createProjectDraft(),
     title: 'Checkout',
     scope: 'Online purchase flow',
+    needs: [
+      {
+        id: 'NEED-001',
+        statement: 'A buyer needs a clear checkout.',
+        source: 'Interview',
+      },
+    ],
   };
   assert.equal(serializeMarkdown(project), serializeMarkdown(project));
   assert.match(serializeMarkdown(project), /# Checkout/);
   assert.match(serializeMarkdown(project), /## Traceability matrix/);
+  assert.match(serializeMarkdown(project), /A buyer needs a clear checkout/);
 });
 
 test('detects hierarchical requirement cycles', () => {
   const first = {
+    internalId: 'internal-1',
     id: 'REQ-001',
     title: 'First',
     statement: 'A',
@@ -86,6 +96,7 @@ test('detects hierarchical requirement cycles', () => {
   } satisfies Requirement;
   const second = {
     ...first,
+    internalId: 'internal-2',
     id: 'REQ-002',
     title: 'Second',
     relatedRequirementIds: ['REQ-001'],
@@ -98,6 +109,7 @@ test('detects hierarchical requirement cycles', () => {
 test('keeps a waived finding visible and records its rule version', () => {
   const draft = createProjectDraft();
   const requirement = {
+    internalId: 'internal-1',
     id: 'REQ-001',
     title: 'Login',
     statement: 'The system shall authenticate users.',

@@ -18,6 +18,7 @@ import './styles.css';
 
 const storageKey = 'srs-authoring-project-v1';
 const blankRequirement = (project: Project): Requirement => ({
+  internalId: crypto.randomUUID(),
   id: nextRequirementId(project.requirements),
   title: '',
   statement: '',
@@ -60,6 +61,7 @@ function loadProject(): Project {
       waivers: Array.isArray(saved.waivers) ? saved.waivers : [],
       revisions: Array.isArray(saved.revisions) ? saved.revisions : [],
       requirements: saved.requirements.map((requirement) => ({
+        internalId: requirement.internalId ?? `internal-${requirement.id}`,
         ...requirement,
         verificationRecordIds: Array.isArray(requirement.verificationRecordIds)
           ? requirement.verificationRecordIds

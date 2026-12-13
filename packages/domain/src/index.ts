@@ -40,6 +40,7 @@ export type StakeholderNeed = {
   readonly source: string;
 };
 export type Requirement = {
+  readonly internalId: string;
   readonly id: string;
   readonly title: string;
   readonly statement: string;
@@ -232,6 +233,7 @@ export function validateProject(
   if (!project.title.trim())
     addFinding('REQ-CONTENT', 'Project title is required.', 'Project');
   const seenRequirementIds = new Set<string>();
+  const seenInternalIds = new Set<string>();
   project.requirements.forEach((requirement) => {
     const location = requirement.id;
     if (seenRequirementIds.has(location))
@@ -241,6 +243,13 @@ export function validateProject(
         location,
       );
     seenRequirementIds.add(location);
+    if (!requirement.internalId || seenInternalIds.has(requirement.internalId))
+      addFinding(
+        'LINK-DANGLING',
+        `Requirement internal ID is missing or duplicated at ${location}.`,
+        location,
+      );
+    seenInternalIds.add(requirement.internalId);
     if (!requirement.title.trim() || !requirement.statement.trim())
       addFinding(
         'REQ-CONTENT',
@@ -328,6 +337,18 @@ export function serializeMarkdown(project: Project): string {
       ...project.glossary.map((item) => `- ${item.trim()}`),
       '',
     );
+  if (project.needs.length)
+    lines.push(
+      '## Stakeholder needs',
+      '',
+      '| ID | Need | Source |',
+      '| --- | --- | --- |',
+      ...project.needs.map(
+        (need) =>
+          `| ${need.id} | ${need.statement.trim()} | ${need.source.trim() || 'Not recorded'} |`,
+      ),
+      '',
+    );
   sections.forEach((section) =>
     lines.push(
       `## ${section.title.trim()} {#${anchor(section.id) || section.id}}`,
@@ -349,6 +370,7 @@ export function serializeMarkdown(project: Project): string {
       `- Source: ${requirement.source.trim() || 'Not recorded'}`,
       `- Verification: ${requirement.verificationMethod ?? 'Missing'}`,
       `- Verification records: ${requirement.verificationRecordIds.join(', ') || 'None'}`,
+      `- Related requirements: ${requirement.relatedRequirementIds.join(', ') || 'None'}`,
       `- Acceptance criteria: ${requirement.acceptanceCriteria.trim() || 'Not recorded'}`,
       '',
     ),
