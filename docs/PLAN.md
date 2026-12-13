@@ -17,6 +17,7 @@ Acceptance criteria:
 - The web entry flow starts with project management, and project lifecycle persistence is isolated in a feature module.
 - The requirement view uses a searchable, filterable register with explicit selection and beginner-oriented authoring help.
 - The web editor keeps requirement management in a feature module instead of the application entry point.
+- The web application shell composes feature screens and does not contain screen implementation details.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
 
 Risks:
@@ -31,6 +32,7 @@ Completed cycles:
 3. Added versioned validation rules, verification records, review decisions, waivers, relationship-cycle detection, project archive state, a local CRUD API, Prisma migration artifacts and Pandoc conversion.
 4. Added the requirement register, explicit editor selection, authoring help and bilingual interface content.
 5. Extracted the requirement register and editor into the requirements feature boundary.
+6. Extracted the localization provider and workspace screens into shared and feature modules.
 
 Next milestones:
 
