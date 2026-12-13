@@ -58,26 +58,30 @@ export function ProjectManagementScreen({
   const activeProjects = projects.filter((project) => !project.archived);
   const archivedProjects = projects.filter((project) => project.archived);
   const renderProject = (project: Project) => (
-    <article className="project-card" key={project.id}>
-      <div className="project-card-heading">
+    <article className="management-project-card" key={project.id}>
+      <div className="management-project-heading">
         <div>
-          <p className="eyebrow">
+          <span className="project-state">
             {project.archived ? copy.archived : copy.active}
-          </p>
+          </span>
           <h3>{project.title || copy.untitledProject}</h3>
         </div>
-        <span className="project-card-id">{project.id}</span>
+        <code>{project.id}</code>
       </div>
-      <p>{project.scope || copy.noValue}</p>
-      <div className="project-card-meta">
-        <span>
-          {project.requirements.length} {copy.requirements}
-        </span>
-        <span>
-          {project.revisions.length} {copy.revisions}
-        </span>
-      </div>
-      <div className="project-card-actions">
+      <p className="management-project-scope">
+        {project.scope || copy.noValue}
+      </p>
+      <dl className="management-project-meta">
+        <div>
+          <dt>{copy.requirements}</dt>
+          <dd>{project.requirements.length}</dd>
+        </div>
+        <div>
+          <dt>{copy.revisions}</dt>
+          <dd>{project.revisions.length}</dd>
+        </div>
+      </dl>
+      <div className="management-project-actions">
         <ActionButton onClick={() => onOpen(project)}>
           {copy.openProject}
         </ActionButton>
@@ -90,10 +94,31 @@ export function ProjectManagementScreen({
       </div>
     </article>
   );
+
+  const importControl = (
+    <label className="file-button secondary">
+      {copy.importProject}
+      <input
+        type="file"
+        accept="application/json,.json"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) onImport(file);
+          event.currentTarget.value = '';
+        }}
+      />
+    </label>
+  );
+
   return (
-    <main className="management-shell">
-      <header className="management-header">
-        <label className="management-language language-control">
+    <main className="project-management-shell">
+      <header className="project-management-header">
+        <div>
+          <p className="eyebrow">{copy.eyebrow}</p>
+          <h1>{copy.title}</h1>
+          <p>{copy.description}</p>
+        </div>
+        <label className="language-control">
           {copy.language}
           <select
             value={language}
@@ -106,56 +131,45 @@ export function ProjectManagementScreen({
             <option value="pt-BR">{copy.portuguese}</option>
           </select>
         </label>
-        <p className="eyebrow">{copy.eyebrow}</p>
-        <h1>{copy.title}</h1>
-        <p>{copy.description}</p>
-        <div className="management-actions">
-          <ActionButton onClick={onCreate}>{copy.newProject}</ActionButton>
-          <ActionButton variant="secondary" onClick={onCreateExample}>
-            {copy.exampleProject}
-          </ActionButton>
-          <label className="file-button secondary">
-            {copy.importProject}
-            <input
-              type="file"
-              accept="application/json,.json"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) onImport(file);
-                event.currentTarget.value = '';
-              }}
-            />
-          </label>
-        </div>
-        <p className="file-help">{copy.projectFileHelp}</p>
+      </header>
+      <div className="project-management-content">
+        <section className="project-management-toolbar">
+          <div>
+            <h2>{copy.activeProjects}</h2>
+            <p>{copy.projectFileHelp}</p>
+          </div>
+          <div className="management-actions">
+            <ActionButton onClick={onCreate}>{copy.newProject}</ActionButton>
+            <ActionButton variant="secondary" onClick={onCreateExample}>
+              {copy.exampleProject}
+            </ActionButton>
+            {importControl}
+          </div>
+        </section>
         <p className="file-status" role="status">
           {message}
         </p>
-      </header>
-      <section className="project-list-section">
-        <div className="section-heading">
-          <h2>{copy.activeProjects}</h2>
-          <span>{activeProjects.length}</span>
-        </div>
-        {activeProjects.length ? (
-          <div className="project-grid">
-            {activeProjects.map(renderProject)}
-          </div>
-        ) : (
-          <p className="empty-management-state">{copy.noProjects}</p>
-        )}
-      </section>
-      {archivedProjects.length > 0 && (
-        <section className="project-list-section archived-projects">
-          <div className="section-heading">
-            <h2>{copy.archivedProjects}</h2>
-            <span>{archivedProjects.length}</span>
-          </div>
-          <div className="project-grid">
-            {archivedProjects.map(renderProject)}
-          </div>
+        <section className="project-management-list">
+          {activeProjects.length ? (
+            <div className="management-project-grid">
+              {activeProjects.map(renderProject)}
+            </div>
+          ) : (
+            <p className="management-empty-state">{copy.noProjects}</p>
+          )}
         </section>
-      )}
+        {archivedProjects.length > 0 && (
+          <section className="project-management-list">
+            <div className="management-section-heading">
+              <h2>{copy.archivedProjects}</h2>
+              <span>{archivedProjects.length}</span>
+            </div>
+            <div className="management-project-grid">
+              {archivedProjects.map(renderProject)}
+            </div>
+          </section>
+        )}
+      </div>
     </main>
   );
 }

@@ -578,10 +578,15 @@ th {
 }
 
 .file-button {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-weight: 700;
   position: relative;
   display: inline-flex;
-  align-items: center;
   cursor: pointer;
+  padding: 0.7rem 1rem;
 }
 
 .file-button input {
@@ -1036,6 +1041,179 @@ textarea:focus-visible {
 }
 .dialog-actions {
   margin-top: var(--space-5);
+}
+
+/* Project management uses a compact workspace layout. */
+.project-management-shell {
+  min-height: 100vh;
+  background: var(--paper);
+  padding: clamp(2rem, 5vw, 4.5rem) clamp(var(--space-4), 6vw, 6rem);
+}
+.project-management-header,
+.project-management-content {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.project-management-header {
+  align-items: flex-start;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: var(--space-6);
+  justify-content: space-between;
+  padding-bottom: 2rem;
+}
+.project-management-header h1 {
+  color: var(--ink);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+  margin: 0.45rem 0 0;
+}
+.project-management-header p:not(.eyebrow) {
+  color: var(--text-muted);
+  margin: 0.9rem 0 0;
+  max-width: 38rem;
+}
+.project-management-header .language-control {
+  flex: 0 0 auto;
+  padding-top: 0.25rem;
+}
+.project-management-content {
+  padding-top: 2rem;
+}
+.project-management-toolbar {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: var(--space-6);
+  justify-content: space-between;
+  padding-bottom: 1.25rem;
+}
+.project-management-toolbar h2,
+.management-section-heading h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+.project-management-toolbar p {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  margin: 0.35rem 0 0;
+}
+.project-management-toolbar .management-actions {
+  flex: 0 0 auto;
+}
+.project-management-list {
+  padding-top: 1.25rem;
+}
+.management-project-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+.management-project-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+}
+.management-project-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+.management-project-heading h3 {
+  font-size: 1.1rem;
+  margin: 0.4rem 0 0;
+}
+.management-project-heading code {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-state {
+  color: var(--brand-blue);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.management-project-scope {
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin: 0;
+  min-height: 3.1rem;
+}
+.management-project-meta {
+  display: flex;
+  gap: 2rem;
+  margin: 0;
+}
+.management-project-meta div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.15rem;
+}
+.management-project-meta dt {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.management-project-meta dd {
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+}
+.management-project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.management-section-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.management-section-heading span {
+  background: var(--surface-muted);
+  border-radius: 99px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+}
+.management-empty-state {
+  border: 1px dashed var(--line);
+  color: var(--text-muted);
+  margin: 0;
+  padding: 2rem;
+  text-align: center;
+}
+@media (max-width: 720px) {
+  .project-management-shell {
+    padding: 1.5rem var(--space-4);
+  }
+  .project-management-header,
+  .project-management-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .project-management-header .language-control,
+  .project-management-toolbar .management-actions {
+    width: 100%;
+  }
+  .project-management-toolbar .management-actions > *,
+  .management-project-actions > * {
+    flex: 1 1 auto;
+  }
+  .management-project-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .muted,
 .help-text,
