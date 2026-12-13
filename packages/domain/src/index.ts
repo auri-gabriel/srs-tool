@@ -168,6 +168,137 @@ export function createProjectDraft(): Project {
   };
 }
 
+export function createExampleProject(): Project {
+  const draft = createProjectDraft();
+  return {
+    ...draft,
+    id: 'project-example-srs-tool',
+    title: 'SRS Authoring Tool',
+    scope:
+      'A local-first application for authoring, reviewing, tracing, and exporting structured software requirements specifications.',
+    stakeholders: [
+      'Requirements engineer',
+      'Software reviewer',
+      'Project stakeholder',
+    ],
+    glossary: [
+      'SRS — Software Requirements Specification',
+      'Traceability — A link between a need, requirement, and verification record',
+    ],
+    sections: draft.sections.map((section) => ({
+      ...section,
+      description:
+        {
+          'section-1':
+            'State the purpose, scope, definitions, and references for the specification.',
+          'section-2': 'Describe stakeholders and the system context.',
+          'section-3':
+            'List functional capabilities as verifiable requirements.',
+          'section-4': 'List measurable quality requirements and constraints.',
+          'section-5':
+            'Show coverage from stakeholder needs to verification evidence.',
+        }[section.id] ?? section.description,
+    })),
+    needs: [
+      {
+        id: 'NEED-001',
+        statement:
+          'An engineer needs to maintain requirements in one structured document.',
+        source: 'Example stakeholder interview',
+      },
+      {
+        id: 'NEED-002',
+        statement:
+          'A reviewer needs to identify incomplete verification coverage.',
+        source: 'Example review workshop',
+      },
+    ],
+    verificationRecords: [
+      {
+        id: 'VER-001',
+        title: 'Project survives browser reload',
+        method: 'test',
+        evidence:
+          'Reload the application and verify the project remains available.',
+        status: 'planned',
+      },
+      {
+        id: 'VER-002',
+        title: 'Markdown export contains traceability',
+        method: 'inspection',
+        evidence: 'Inspect the exported Markdown for the traceability matrix.',
+        status: 'planned',
+      },
+    ],
+    requirements: [
+      {
+        internalId: 'example-internal-001',
+        id: 'REQ-001',
+        title: 'Persist project changes',
+        statement:
+          'The system shall preserve project changes after the browser is reloaded.',
+        type: 'functional',
+        rationale: 'Users must not lose authoring work.',
+        source: 'NEED-001',
+        priority: 'must',
+        status: 'review',
+        acceptanceCriteria:
+          'After a reload, the project title and requirement remain unchanged.',
+        verificationMethod: 'test',
+        verificationRecordIds: ['VER-001'],
+        needIds: ['NEED-001'],
+        relatedRequirementIds: [],
+      },
+      {
+        internalId: 'example-internal-002',
+        id: 'REQ-002',
+        title: 'Show missing verification',
+        statement:
+          'The system shall identify requirements without a verification method.',
+        type: 'functional',
+        rationale: 'Reviewers need to find incomplete coverage.',
+        source: 'NEED-002',
+        priority: 'must',
+        status: 'review',
+        acceptanceCriteria:
+          'A requirement without a verification method appears as an error finding.',
+        verificationMethod: 'inspection',
+        verificationRecordIds: ['VER-002'],
+        needIds: ['NEED-002'],
+        relatedRequirementIds: ['REQ-001'],
+      },
+      {
+        internalId: 'example-internal-003',
+        id: 'REQ-003',
+        title: 'Export traceability',
+        statement:
+          'The system shall include a traceability matrix in Markdown exports.',
+        type: 'functional',
+        rationale: 'Exported documents must retain review evidence.',
+        source: 'NEED-002',
+        priority: 'should',
+        status: 'draft',
+        acceptanceCriteria:
+          'The export contains requirement, need, and verification columns.',
+        verificationMethod: 'inspection',
+        verificationRecordIds: ['VER-002'],
+        needIds: ['NEED-002'],
+        relatedRequirementIds: [],
+      },
+    ],
+    reviewDecisions: [
+      {
+        id: 'REVIEW-001',
+        requirementId: 'REQ-001',
+        reviewer: 'Example reviewer',
+        decision: 'accepted',
+        rationale: 'The requirement is specific and testable.',
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+    ],
+  };
+}
+
 export function nextRequirementId(
   requirements: readonly Requirement[],
 ): string {

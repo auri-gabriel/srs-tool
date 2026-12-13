@@ -13,6 +13,7 @@ Acceptance criteria:
 - Deterministic domain tests, strict type checks and a production web build are available.
 - The API has atomic file-backed persistence, Prisma schema/migration artifacts, and Pandoc PDF/DOCX conversion through fixed argument arrays.
 - The API surface has an OpenAPI contract and rejects structurally invalid or deterministic-error project replacements.
+- The web editor includes a populated example project and persisted English/Brazilian Portuguese interface selection.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
 
 Risks:

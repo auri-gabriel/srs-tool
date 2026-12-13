@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   createProjectDraft,
+  createExampleProject,
   detectRequirementCycles,
   nextRequirementId,
   serializeMarkdown,
@@ -13,6 +14,15 @@ test('creates an SRS project with the suggested profile sections', () => {
   const project = createProjectDraft();
   assert.equal(project.sections.length, 5);
   assert.equal(project.sections[0]?.title, 'Introduction');
+});
+
+test('creates a complete deterministic example project', () => {
+  const project = createExampleProject();
+  assert.equal(project.requirements.length, 3);
+  assert.equal(project.needs.length, 2);
+  assert.equal(project.title, 'SRS Authoring Tool');
+  assert.equal(project.requirements[0]?.internalId, 'example-internal-001');
+  assert.equal(validateProject(project).length, 0);
 });
 
 test('creates the next stable human-readable requirement id', () => {
