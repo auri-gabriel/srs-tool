@@ -4,7 +4,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -228,6 +227,14 @@ const translations = {
     selectRequirement: 'Select a requirement',
     selectRequirementHelp:
       'Use Edit in the register to open a requirement. Your selection will appear below the table.',
+    backToRegister: 'Back to requirement register',
+    requirementEditor: 'Requirement editor',
+    requirementEditorHelp:
+      'Complete the requirement in context. Changes are saved automatically in this browser.',
+    requirementBasics: 'Requirement statement',
+    requirementClassification: 'Classification',
+    requirementEvidence: 'Evidence and traceability',
+    doneEditing: 'Done editing',
   },
   'pt-BR': {
     language: 'Idioma',
@@ -418,6 +425,14 @@ const translations = {
     selectRequirement: 'Selecione um requisito',
     selectRequirementHelp:
       'Use Editar no registro para abrir um requisito. A seleção aparecerá abaixo da tabela.',
+    backToRegister: 'Voltar ao registro de requisitos',
+    requirementEditor: 'Editor de requisito',
+    requirementEditorHelp:
+      'Complete o requisito no contexto. As alterações são salvas automaticamente neste navegador.',
+    requirementBasics: 'Declaração do requisito',
+    requirementClassification: 'Classificação',
+    requirementEvidence: 'Evidências e rastreabilidade',
+    doneEditing: 'Concluir edição',
   },
 } as const;
 type TranslationKey = keyof typeof translations.en;
@@ -663,6 +678,7 @@ function App() {
               project={project}
               selected={selected}
               select={setSelectedId}
+              closeEditor={() => setSelectedId(undefined)}
               add={addRequirement}
               update={updateRequirement}
             />
@@ -895,17 +911,18 @@ function Requirements({
   project,
   selected,
   select,
+  closeEditor,
   add,
   update,
 }: {
   project: Project;
   selected?: Requirement;
   select: (id: string) => void;
+  closeEditor: () => void;
   add: () => void;
   update: (changes: Partial<Requirement>) => void;
 }) {
   const { t } = useTranslation();
-  const editorRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
@@ -923,10 +940,16 @@ function Requirements({
         : Boolean(item.verificationMethod));
     return matchesQuery && matchesStatus && matchesType && matchesVerification;
   });
-  useEffect(() => {
-    if (selected)
-      editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [selected?.id]);
+  if (selected) {
+    return (
+      <RequirementEditorView
+        requirement={selected}
+        project={project}
+        update={update}
+        close={closeEditor}
+      />
+    );
+  }
   return (
     <>
       <div className="page-heading">
@@ -1010,12 +1033,7 @@ function Requirements({
               </thead>
               <tbody>
                 {filteredRequirements.map((item) => (
-                  <tr
-                    className={
-                      selected?.id === item.id ? 'selected-table-row' : ''
-                    }
-                    key={item.id}
-                  >
+                  <tr key={item.id}>
                     <th>{item.id}</th>
                     <td>{item.title || 'Untitled requirement'}</td>
                     <td>{t(item.type)}</td>
@@ -1041,25 +1059,53 @@ function Requirements({
           </div>
         )}
       </section>
-      <div className="requirements-layout" ref={editorRef}>
-        {selected ? (
-          <RequirementForm
-            requirement={selected}
-            project={project}
-            update={update}
-          />
-        ) : (
-          <section className="panel empty-state">
-            <h3>{t('selectRequirement')}</h3>
-            <p>
-              {project.requirements.length
-                ? t('selectRequirementHelp')
-                : t('firstRequirement')}
-            </p>
-          </section>
-        )}
-      </div>
+      <section className="panel empty-state">
+        <h3>{t('selectRequirement')}</h3>
+        <p>
+          {project.requirements.length
+            ? t('selectRequirementHelp')
+            : t('firstRequirement')}
+        </p>
+      </section>
     </>
+  );
+}
+
+function RequirementEditorView({
+  requirement,
+  project,
+  update,
+  close,
+}: {
+  requirement: Requirement;
+  project: Project;
+  update: (changes: Partial<Requirement>) => void;
+  close: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="requirement-editor-view">
+      <div className="editor-view-heading">
+        <div>
+          <button className="back-button" onClick={close}>
+            ← {t('backToRegister')}
+          </button>
+          <p className="eyebrow">{t('requirementEditor')}</p>
+          <h2>
+            {requirement.id} · {requirement.title || t('requirementDetails')}
+          </h2>
+          <p className="muted">{t('requirementEditorHelp')}</p>
+        </div>
+        <button className="secondary" onClick={close}>
+          {t('doneEditing')}
+        </button>
+      </div>
+      <RequirementForm
+        requirement={requirement}
+        project={project}
+        update={update}
+      />
+    </div>
   );
 }
 
