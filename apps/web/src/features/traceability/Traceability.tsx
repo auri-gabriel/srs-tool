@@ -6,6 +6,7 @@ import {
   type VerificationStatus,
 } from '@srs/domain';
 import { useState, type ReactNode } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation, type Translation } from '../../shared/i18n';
 import type { RequirementField } from '../requirements/requirementFields';
 import { ActionButton, FieldHelpButton, PageHeader } from '../../shared/ui';
@@ -291,7 +292,7 @@ function EntryRegister({
             >
               <strong>{entry.id}</strong>
               <span>{entry.summary}</span>
-              <span aria-hidden="true">→</span>
+              <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
             </button>
           ))}
         </div>

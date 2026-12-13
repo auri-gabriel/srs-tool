@@ -6,6 +6,7 @@ import type {
 } from '@srs/domain';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import type { RequirementField } from './requirementFields';
 import { ActionButton, FieldLabel, PageHeader } from '../../shared/ui';
 export type { RequirementField } from './requirementFields';
@@ -297,7 +298,7 @@ function RequirementEditor({
       <div className="editor-view-heading">
         <div>
           <button className="back-button" onClick={onClose}>
-            ← {copy('backToRegister')}
+            <ArrowLeft size={16} aria-hidden="true" /> {copy('backToRegister')}
           </button>
           <p className="eyebrow">{copy('requirementEditor')}</p>
           <h2>

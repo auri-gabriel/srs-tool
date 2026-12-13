@@ -1,5 +1,6 @@
 import type { Project, Section, StakeholderNeed } from '@srs/domain';
 import { useState, type ReactNode } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation } from '../../shared/i18n';
 import { ActionButton, FieldLabel, PageHeader } from '../../shared/ui';
 
@@ -247,7 +248,7 @@ function EntryRegister({
             >
               <strong>{entry.id}</strong>
               <span>{entry.summary}</span>
-              <span aria-hidden="true">→</span>
+              <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
             </button>
           ))}
         </div>

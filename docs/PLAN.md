@@ -21,6 +21,7 @@ Acceptance criteria:
 - The web editor keeps requirement management in a feature module instead of the application entry point.
 - The web application shell composes feature screens and does not contain screen implementation details.
 - Main feature screens use shared page-header and action-button components.
+- The web interface uses Lucide icons for navigation, help controls, and register affordances instead of text glyphs.
 - The web visual system uses shared semantic color, spacing, focus, and surface tokens.
 - User-facing status labels, fallback text, and accessibility labels use the localization catalog.
 - Validation finding suggestions use the localization catalog in traceability and export review views.
@@ -68,6 +69,7 @@ Completed cycles:
 19. Replaced requirement relationship multi-select controls with explicit list and add-picker interactions.
 20. Added confirmed deletion and relationship cleanup to non-requirement entry editors.
 21. Moved relationship add pickers into modal dialogs and corrected list guidance spacing.
+22. Added Lucide icons for consistent navigation, help, and register controls.
 
 Next milestones:
 

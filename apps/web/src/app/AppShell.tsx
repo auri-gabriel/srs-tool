@@ -1,4 +1,5 @@
 import { ProjectManagementScreen } from '../features/projects/ProjectManagementScreen';
+import { ArrowLeft } from 'lucide-react';
 import { ExportReviewDialog } from '../features/exports/ExportReviewDialog';
 import {
   Requirements,
@@ -84,7 +85,7 @@ export function AppShell({ controller }: { controller: AppController }) {
             aria-label={t('backToProjects')}
           >
             <span className="back-icon" aria-hidden="true">
-              ←
+              <ArrowLeft size={18} strokeWidth={1.8} />
             </span>
             <span>{t('projects')}</span>
           </ActionButton>

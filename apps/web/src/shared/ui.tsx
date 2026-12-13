@@ -5,6 +5,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { CircleHelp } from 'lucide-react';
 
 export function PageHeader({
   eyebrow,
@@ -79,7 +80,7 @@ export function FieldHelpButton({
         aria-label={`${label}: ${help}`}
         onClick={() => setIsOpen(true)}
       >
-        ?
+        <CircleHelp size={15} strokeWidth={2} aria-hidden="true" />
       </button>
       {isOpen &&
         createPortal(
