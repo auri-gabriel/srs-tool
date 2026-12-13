@@ -29,6 +29,7 @@ Acceptance criteria:
 - Requirement identifiers use independent `FR`, `QR`, and `CR` sequences for functional, quality, and constraint requirements.
 - Changing a requirement type assigns the matching identifier prefix and updates traceability references.
 - Requirement editing supports confirmed deletion with traceability cleanup.
+- All entry editors support confirmed deletion; need and verification deletion also cleans related requirement links.
 - Requirement forms provide contextual help controls for each input.
 - Every authoring form provides a reusable help button that opens a modal with field guidance, tips, and examples.
 - Entry-based authoring screens separate registers from entry editors for needs, sections, reviews, waivers, and verification records.
@@ -64,6 +65,7 @@ Completed cycles:
 17. Added project deletion, template-based project creation, and persisted project language selection.
 18. Added requirement selection to verification record management with bidirectional traceability updates.
 19. Replaced requirement relationship multi-select controls with explicit list and add-picker interactions.
+20. Added confirmed deletion and relationship cleanup to non-requirement entry editors.
 
 Next milestones:
 

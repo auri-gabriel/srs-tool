@@ -51,6 +51,9 @@ export const translations = {
     newSection: 'New section',
     editEntry: 'Edit entry',
     backToList: 'Back to list',
+    deleteEntry: 'Delete entry',
+    confirmDeleteEntry:
+      'Delete this entry permanently? This action cannot be undone.',
     untitledProject: 'Untitled SRS project',
     noValue: 'Not recorded',
     untitledRequirement: 'Untitled requirement',
@@ -378,6 +381,9 @@ export const translations = {
     newSection: 'Nova seção',
     editEntry: 'Editar entrada',
     backToList: 'Voltar para a lista',
+    deleteEntry: 'Excluir entrada',
+    confirmDeleteEntry:
+      'Excluir esta entrada permanentemente? Esta ação não pode ser desfeita.',
     untitledProject: 'Projeto SRS sem título',
     noValue: 'Não registrado',
     untitledRequirement: 'Requisito sem título',

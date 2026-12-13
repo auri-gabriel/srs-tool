@@ -161,6 +161,20 @@ export function Traceability({
             record={record}
             project={project}
             onBack={() => setRecordId(undefined)}
+            onDelete={() => {
+              updateProject({
+                verificationRecords: project.verificationRecords.filter(
+                  (item) => item.id !== record.id,
+                ),
+                requirements: project.requirements.map((item) => ({
+                  ...item,
+                  verificationRecordIds: item.verificationRecordIds.filter(
+                    (id) => id !== record.id,
+                  ),
+                })),
+              });
+              setRecordId(undefined);
+            }}
             onUpdate={(changes) =>
               updateRecord(project, record.id, changes, updateProject)
             }
@@ -290,12 +304,14 @@ function VerificationEditor({
   record,
   project,
   onBack,
+  onDelete,
   onUpdate,
   onRequirementsChange,
 }: {
   readonly record: VerificationRecord;
   readonly project: Project;
   readonly onBack: () => void;
+  readonly onDelete: () => void;
   readonly onUpdate: (changes: Partial<VerificationRecord>) => void;
   readonly onRequirementsChange: (requirementIds: readonly string[]) => void;
 }) {
@@ -309,6 +325,7 @@ function VerificationEditor({
     <EditorShell
       title={`${t('verificationRecords')} · ${record.id}`}
       onBack={onBack}
+      onDelete={onDelete}
     >
       <label>
         {t('verificationTitleField')}
@@ -412,10 +429,12 @@ function updateRecord(
 function EditorShell({
   title,
   onBack,
+  onDelete,
   children,
 }: {
   readonly title: string;
   readonly onBack: () => void;
+  readonly onDelete: () => void;
   readonly children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -426,9 +445,19 @@ function EditorShell({
           <p className="eyebrow">{title}</p>
           <h3>{t('editEntry')}</h3>
         </div>
-        <ActionButton variant="secondary" onClick={onBack}>
-          {t('backToList')}
-        </ActionButton>
+        <div className="editor-actions">
+          <ActionButton
+            variant="danger"
+            onClick={() => {
+              if (window.confirm(t('confirmDeleteEntry'))) onDelete();
+            }}
+          >
+            {t('deleteEntry')}
+          </ActionButton>
+          <ActionButton variant="secondary" onClick={onBack}>
+            {t('backToList')}
+          </ActionButton>
+        </div>
       </div>
       <div className="form-grid entry-editor-form">{children}</div>
     </div>

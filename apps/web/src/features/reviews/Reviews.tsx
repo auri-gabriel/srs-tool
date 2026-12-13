@@ -40,6 +40,14 @@ export function Reviews({
             review={review}
             project={project}
             onBack={() => setReviewId(undefined)}
+            onDelete={() => {
+              updateProject({
+                reviewDecisions: project.reviewDecisions.filter(
+                  (item) => item.id !== review.id,
+                ),
+              });
+              setReviewId(undefined);
+            }}
             onUpdate={(changes) =>
               updateProject({
                 reviewDecisions: project.reviewDecisions.map((item) =>
@@ -68,6 +76,14 @@ export function Reviews({
           <WaiverEditor
             waiver={waiver}
             onBack={() => setWaiverId(undefined)}
+            onDelete={() => {
+              updateProject({
+                waivers: project.waivers.filter(
+                  (item) => item.id !== waiver.id,
+                ),
+              });
+              setWaiverId(undefined);
+            }}
             onUpdate={(changes) =>
               updateProject({
                 waivers: project.waivers.map((item) =>
@@ -149,16 +165,22 @@ function ReviewEditor({
   review,
   project,
   onBack,
+  onDelete,
   onUpdate,
 }: {
   readonly review: ReviewDecision;
   readonly project: Project;
   readonly onBack: () => void;
+  readonly onDelete: () => void;
   readonly onUpdate: (changes: Partial<ReviewDecision>) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <EditorShell title={`${t('reviewerField')} · ${review.id}`} onBack={onBack}>
+    <EditorShell
+      title={`${t('reviewerField')} · ${review.id}`}
+      onBack={onBack}
+      onDelete={onDelete}
+    >
       <label>
         {t('reviewerField')}
         <div className="form-control-with-help">
@@ -242,15 +264,21 @@ function ReviewEditor({
 function WaiverEditor({
   waiver,
   onBack,
+  onDelete,
   onUpdate,
 }: {
   readonly waiver: RuleWaiver;
   readonly onBack: () => void;
+  readonly onDelete: () => void;
   readonly onUpdate: (changes: Partial<RuleWaiver>) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <EditorShell title={`${t('ruleWaivers')} · ${waiver.id}`} onBack={onBack}>
+    <EditorShell
+      title={`${t('ruleWaivers')} · ${waiver.id}`}
+      onBack={onBack}
+      onDelete={onDelete}
+    >
       <label>
         {t('waiverRationaleField')}
         <div className="form-control-with-help">
@@ -273,10 +301,12 @@ function WaiverEditor({
 function EditorShell({
   title,
   onBack,
+  onDelete,
   children,
 }: {
   readonly title: string;
   readonly onBack: () => void;
+  readonly onDelete: () => void;
   readonly children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -287,9 +317,19 @@ function EditorShell({
           <p className="eyebrow">{title}</p>
           <h3>{t('editEntry')}</h3>
         </div>
-        <ActionButton variant="secondary" onClick={onBack}>
-          {t('backToList')}
-        </ActionButton>
+        <div className="editor-actions">
+          <ActionButton
+            variant="danger"
+            onClick={() => {
+              if (window.confirm(t('confirmDeleteEntry'))) onDelete();
+            }}
+          >
+            {t('deleteEntry')}
+          </ActionButton>
+          <ActionButton variant="secondary" onClick={onBack}>
+            {t('backToList')}
+          </ActionButton>
+        </div>
       </div>
       <div className="form-grid entry-editor-form">{children}</div>
     </div>

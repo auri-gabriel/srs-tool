@@ -86,6 +86,18 @@ export function Overview({ project, updateProject, addNeed }: OverviewProps) {
           <NeedEditor
             need={selectedNeed}
             onBack={() => setSelectedNeedId(undefined)}
+            onDelete={() => {
+              updateProject({
+                needs: project.needs.filter(
+                  (item) => item.id !== selectedNeed.id,
+                ),
+                requirements: project.requirements.map((item) => ({
+                  ...item,
+                  needIds: item.needIds.filter((id) => id !== selectedNeed.id),
+                })),
+              });
+              setSelectedNeedId(undefined);
+            }}
             onUpdate={(changes) =>
               updateProject({
                 needs: project.needs.map((item) =>
@@ -115,6 +127,14 @@ export function Overview({ project, updateProject, addNeed }: OverviewProps) {
           <SectionEditor
             section={selectedSection}
             onBack={() => setSelectedSectionId(undefined)}
+            onDelete={() => {
+              updateProject({
+                sections: project.sections.filter(
+                  (item) => item.id !== selectedSection.id,
+                ),
+              });
+              setSelectedSectionId(undefined);
+            }}
             onUpdate={(changes) =>
               updateProject({
                 sections: project.sections.map((item) =>
@@ -239,10 +259,12 @@ function EntryRegister({
 function NeedEditor({
   need,
   onBack,
+  onDelete,
   onUpdate,
 }: {
   readonly need: StakeholderNeed;
   readonly onBack: () => void;
+  readonly onDelete: () => void;
   readonly onUpdate: (changes: Partial<StakeholderNeed>) => void;
 }) {
   const { t } = useTranslation();
@@ -250,6 +272,7 @@ function NeedEditor({
     <EntryEditor
       title={`${t('stakeholderNeeds')} · ${need.id}`}
       onBack={onBack}
+      onDelete={onDelete}
     >
       <label>
         <FieldLabel
@@ -281,10 +304,12 @@ function NeedEditor({
 function SectionEditor({
   section,
   onBack,
+  onDelete,
   onUpdate,
 }: {
   readonly section: Section;
   readonly onBack: () => void;
+  readonly onDelete: () => void;
   readonly onUpdate: (changes: Partial<Section>) => void;
 }) {
   const { t } = useTranslation();
@@ -292,6 +317,7 @@ function SectionEditor({
     <EntryEditor
       title={`${t('orderedSections')} · ${section.order}`}
       onBack={onBack}
+      onDelete={onDelete}
     >
       <label>
         <FieldLabel
@@ -324,10 +350,12 @@ function SectionEditor({
 function EntryEditor({
   title,
   onBack,
+  onDelete,
   children,
 }: {
   readonly title: string;
   readonly onBack: () => void;
+  readonly onDelete: () => void;
   readonly children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -338,9 +366,19 @@ function EntryEditor({
           <p className="eyebrow">{title}</p>
           <h3>{t('editEntry')}</h3>
         </div>
-        <ActionButton variant="secondary" onClick={onBack}>
-          {t('backToList')}
-        </ActionButton>
+        <div className="editor-actions">
+          <ActionButton
+            variant="danger"
+            onClick={() => {
+              if (window.confirm(t('confirmDeleteEntry'))) onDelete();
+            }}
+          >
+            {t('deleteEntry')}
+          </ActionButton>
+          <ActionButton variant="secondary" onClick={onBack}>
+            {t('backToList')}
+          </ActionButton>
+        </div>
       </div>
       <div className="form-grid entry-editor-form">{children}</div>
     </div>
