@@ -18,9 +18,9 @@ test('creates an SRS project with the suggested profile sections', () => {
 
 test('creates a complete deterministic example project', () => {
   const project = createExampleProject();
-  assert.equal(project.requirements.length, 3);
-  assert.equal(project.needs.length, 2);
-  assert.equal(project.title, 'SRS Authoring Tool');
+  assert.equal(project.requirements.length, 15);
+  assert.equal(project.needs.length, 5);
+  assert.equal(project.title, 'SRS Tool Product Requirements');
   assert.equal(project.requirements[0]?.internalId, 'example-internal-001');
   assert.equal(validateProject(project).length, 0);
 });
@@ -86,6 +86,7 @@ test('serializes the same project to deterministic markdown', () => {
   assert.match(serializeMarkdown(project), /# Checkout/);
   assert.match(serializeMarkdown(project), /## Traceability matrix/);
   assert.match(serializeMarkdown(project), /A buyer needs a clear checkout/);
+  assert.match(serializeMarkdown(createExampleProject()), /Internal ID/);
 });
 
 test('detects hierarchical requirement cycles', () => {

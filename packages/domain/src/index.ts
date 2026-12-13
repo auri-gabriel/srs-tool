@@ -170,20 +170,236 @@ export function createProjectDraft(): Project {
 
 export function createExampleProject(): Project {
   const draft = createProjectDraft();
+  const needs = [
+    {
+      id: 'NEED-001',
+      statement:
+        'An engineer needs to maintain all product requirements in one structured document.',
+      source: 'Product purpose',
+    },
+    {
+      id: 'NEED-002',
+      statement:
+        'A reviewer needs to identify incomplete, inconsistent, or weak requirements.',
+      source: 'Review workflow',
+    },
+    {
+      id: 'NEED-003',
+      statement:
+        'A stakeholder needs traceability from a business need to verification evidence.',
+      source: 'Traceability workflow',
+    },
+    {
+      id: 'NEED-004',
+      statement:
+        'A project owner needs reliable exports and recoverable document history.',
+      source: 'Operational quality requirement',
+    },
+    {
+      id: 'NEED-005',
+      statement:
+        'A user needs a safe and accessible local authoring experience.',
+      source: 'Interaction and security quality requirement',
+    },
+  ] as const;
+  const requirementSpecs = [
+    {
+      id: 'FR-001',
+      title: 'Manage SRS projects',
+      statement:
+        'The system shall allow a user to create, edit, archive, and list SRS projects with a title, scope, stakeholders, and glossary.',
+      type: 'functional',
+      rationale: 'Project context is the foundation of an SRS.',
+      priority: 'must',
+      needIds: ['NEED-001'],
+      verificationMethod: 'test',
+    },
+    {
+      id: 'FR-002',
+      title: 'Manage ordered sections',
+      statement:
+        'The system shall allow a user to create and edit ordered document sections using a configurable SRS profile.',
+      type: 'functional',
+      rationale: 'Different projects require different document profiles.',
+      priority: 'must',
+      needIds: ['NEED-001'],
+      verificationMethod: 'test',
+    },
+    {
+      id: 'FR-003',
+      title: 'Manage requirements',
+      statement:
+        'The system shall manage requirements with immutable internal IDs, stable human-readable IDs, title, statement, type, rationale, source, priority, status, acceptance criteria, and verification method.',
+      type: 'functional',
+      rationale:
+        'Complete requirement records support review and implementation.',
+      priority: 'must',
+      needIds: ['NEED-001'],
+      verificationMethod: 'inspection',
+    },
+    {
+      id: 'FR-004',
+      title: 'Maintain trace links',
+      statement:
+        'The system shall link requirements to stakeholder needs, other requirements, and verification records and shall detect dangling links and hierarchical cycles.',
+      type: 'functional',
+      rationale: 'Invalid links reduce trust in traceability.',
+      priority: 'must',
+      needIds: ['NEED-002', 'NEED-003'],
+      verificationMethod: 'test',
+    },
+    {
+      id: 'FR-005',
+      title: 'Display traceability coverage',
+      statement:
+        'The system shall display a traceability matrix and identify missing coverage.',
+      type: 'functional',
+      rationale: 'Reviewers need a direct view of coverage gaps.',
+      priority: 'must',
+      needIds: ['NEED-003'],
+      verificationMethod: 'inspection',
+    },
+    {
+      id: 'FR-006',
+      title: 'Run versioned validation rules',
+      statement:
+        'The system shall run versioned writing and structural checks with a rule ID, severity, explanation, location, and suggested correction without rewriting requirements.',
+      type: 'functional',
+      rationale:
+        'Automated checks should support decisions without changing source content.',
+      priority: 'must',
+      needIds: ['NEED-002'],
+      verificationMethod: 'test',
+    },
+    {
+      id: 'FR-007',
+      title: 'Record human review',
+      statement:
+        'The system shall record human review decisions, rationale, and rule waivers.',
+      type: 'functional',
+      rationale: 'Human judgment and exceptions must remain auditable.',
+      priority: 'must',
+      needIds: ['NEED-002'],
+      verificationMethod: 'inspection',
+    },
+    {
+      id: 'FR-008',
+      title: 'Export deterministic Markdown',
+      statement:
+        'The system shall export a complete SRS as deterministic UTF-8 Markdown with tables, stable anchors, and traceability information.',
+      type: 'functional',
+      rationale: 'Users need a reproducible, reviewable document format.',
+      priority: 'must',
+      needIds: ['NEED-003', 'NEED-004'],
+      verificationMethod: 'test',
+    },
+    {
+      id: 'FR-009',
+      title: 'Convert document formats',
+      statement:
+        'The system shall convert the same Markdown snapshot to PDF and DOCX using Pandoc and shall report conversion failures clearly.',
+      type: 'functional',
+      rationale: 'Stakeholders require common document formats.',
+      priority: 'should',
+      needIds: ['NEED-004'],
+      verificationMethod: 'test',
+    },
+    {
+      id: 'FR-010',
+      title: 'Save revision snapshots',
+      statement:
+        'The system shall save immutable revision snapshots and export any saved revision.',
+      type: 'functional',
+      rationale: 'Review history must remain reproducible.',
+      priority: 'must',
+      needIds: ['NEED-004'],
+      verificationMethod: 'test',
+    },
+    {
+      id: 'QR-001',
+      title: 'Preserve data across restarts',
+      statement:
+        'The system shall preserve project data across application restarts using migrations and documented backup and restore procedures.',
+      type: 'quality',
+      rationale: 'Authoring data must remain recoverable.',
+      priority: 'must',
+      needIds: ['NEED-004'],
+      verificationMethod: 'test',
+    },
+    {
+      id: 'QR-002',
+      title: 'Support accessible interaction',
+      statement:
+        'The system shall provide keyboard navigation, labelled inputs, visible focus, and accessible validation feedback.',
+      type: 'quality',
+      rationale:
+        'Users with different interaction needs must be able to author and review.',
+      priority: 'must',
+      needIds: ['NEED-005'],
+      verificationMethod: 'inspection',
+    },
+    {
+      id: 'QR-003',
+      title: 'Protect untrusted content',
+      statement:
+        'The system shall reject invalid inputs and escape untrusted content when it is displayed or exported.',
+      type: 'quality',
+      rationale:
+        'Project content is user-controlled and must not create an injection path.',
+      priority: 'must',
+      needIds: ['NEED-005'],
+      verificationMethod: 'test',
+    },
+    {
+      id: 'QR-004',
+      title: 'Keep exports reproducible',
+      statement:
+        'The system shall produce byte-identical Markdown for identical snapshots and export settings.',
+      type: 'quality',
+      rationale: 'Reproducible exports support review and change control.',
+      priority: 'must',
+      needIds: ['NEED-004'],
+      verificationMethod: 'test',
+    },
+    {
+      id: 'QR-005',
+      title: 'Avoid unsupported compliance claims',
+      statement:
+        'The system shall not label a document certified or compliant solely because automated checks pass.',
+      type: 'constraint',
+      rationale: 'Automated findings are not formal certification.',
+      priority: 'must',
+      needIds: ['NEED-002'],
+      verificationMethod: 'inspection',
+    },
+  ] as const;
+  const requirements = requirementSpecs.map((spec, index) => ({
+    ...spec,
+    internalId: `example-internal-${String(index + 1).padStart(3, '0')}`,
+    source: `Product specification · ${spec.id}`,
+    status: 'review' as const,
+    acceptanceCriteria: `A review confirms that ${spec.title.toLowerCase()} behaves as stated and that its evidence is recorded.`,
+    verificationRecordIds: [`VER-${String(index + 1).padStart(3, '0')}`],
+    relatedRequirementIds:
+      index > 0 ? [requirementSpecs[index - 1]?.id ?? ''] : [],
+  }));
   return {
     ...draft,
     id: 'project-example-srs-tool',
-    title: 'SRS Authoring Tool',
+    title: 'SRS Tool Product Requirements',
     scope:
       'A local-first application for authoring, reviewing, tracing, and exporting structured software requirements specifications.',
     stakeholders: [
       'Requirements engineer',
       'Software reviewer',
       'Project stakeholder',
+      'Application maintainer',
     ],
     glossary: [
       'SRS — Software Requirements Specification',
       'Traceability — A link between a need, requirement, and verification record',
+      'FR — Functional requirement',
+      'QR — Quality requirement',
     ],
     sections: draft.sections.map((section) => ({
       ...section,
@@ -199,93 +415,15 @@ export function createExampleProject(): Project {
             'Show coverage from stakeholder needs to verification evidence.',
         }[section.id] ?? section.description,
     })),
-    needs: [
-      {
-        id: 'NEED-001',
-        statement:
-          'An engineer needs to maintain requirements in one structured document.',
-        source: 'Example stakeholder interview',
-      },
-      {
-        id: 'NEED-002',
-        statement:
-          'A reviewer needs to identify incomplete verification coverage.',
-        source: 'Example review workshop',
-      },
-    ],
-    verificationRecords: [
-      {
-        id: 'VER-001',
-        title: 'Project survives browser reload',
-        method: 'test',
-        evidence:
-          'Reload the application and verify the project remains available.',
-        status: 'planned',
-      },
-      {
-        id: 'VER-002',
-        title: 'Markdown export contains traceability',
-        method: 'inspection',
-        evidence: 'Inspect the exported Markdown for the traceability matrix.',
-        status: 'planned',
-      },
-    ],
-    requirements: [
-      {
-        internalId: 'example-internal-001',
-        id: 'REQ-001',
-        title: 'Persist project changes',
-        statement:
-          'The system shall preserve project changes after the browser is reloaded.',
-        type: 'functional',
-        rationale: 'Users must not lose authoring work.',
-        source: 'NEED-001',
-        priority: 'must',
-        status: 'review',
-        acceptanceCriteria:
-          'After a reload, the project title and requirement remain unchanged.',
-        verificationMethod: 'test',
-        verificationRecordIds: ['VER-001'],
-        needIds: ['NEED-001'],
-        relatedRequirementIds: [],
-      },
-      {
-        internalId: 'example-internal-002',
-        id: 'REQ-002',
-        title: 'Show missing verification',
-        statement:
-          'The system shall identify requirements without a verification method.',
-        type: 'functional',
-        rationale: 'Reviewers need to find incomplete coverage.',
-        source: 'NEED-002',
-        priority: 'must',
-        status: 'review',
-        acceptanceCriteria:
-          'A requirement without a verification method appears as an error finding.',
-        verificationMethod: 'inspection',
-        verificationRecordIds: ['VER-002'],
-        needIds: ['NEED-002'],
-        relatedRequirementIds: ['REQ-001'],
-      },
-      {
-        internalId: 'example-internal-003',
-        id: 'REQ-003',
-        title: 'Export traceability',
-        statement:
-          'The system shall include a traceability matrix in Markdown exports.',
-        type: 'functional',
-        rationale: 'Exported documents must retain review evidence.',
-        source: 'NEED-002',
-        priority: 'should',
-        status: 'draft',
-        acceptanceCriteria:
-          'The export contains requirement, need, and verification columns.',
-        verificationMethod: 'inspection',
-        verificationRecordIds: ['VER-002'],
-        needIds: ['NEED-002'],
-        relatedRequirementIds: [],
-      },
-    ],
+    needs,
+    verificationRecords: requirements.map((requirement, index) => ({
+      id: `VER-${String(index + 1).padStart(3, '0')}`,
+      title: `Verify ${requirement.id}: ${requirement.title}`,
+      method: requirement.verificationMethod,
+      evidence: `Execute the acceptance criteria for ${requirement.id} and record the evidence.`,
+      status: 'planned' as const,
+    })),
+    requirements,
     reviewDecisions: [
       {
         id: 'REVIEW-001',
@@ -495,6 +633,7 @@ export function serializeMarkdown(project: Project): string {
       '',
       `**Statement:** ${requirement.statement.trim()}`,
       '',
+      `- Internal ID: ${requirement.internalId}`,
       `- Type: ${requirement.type}`,
       `- Priority: ${requirement.priority}`,
       `- Status: ${requirement.status}`,
