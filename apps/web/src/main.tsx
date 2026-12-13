@@ -10,7 +10,9 @@ import {
   type Requirement,
   type RequirementStatus,
   type RequirementType,
+  type ReviewDecision,
   type VerificationMethod,
+  type VerificationStatus,
 } from '@srs/domain';
 import './styles.css';
 
@@ -25,17 +27,54 @@ const blankRequirement = (project: Project): Requirement => ({
   priority: 'must',
   status: 'draft',
   acceptanceCriteria: '',
+  verificationRecordIds: [],
   needIds: [],
   relatedRequirementIds: [],
 });
 
+function loadProject(): Project {
+  const fallback = createProjectDraft();
+  try {
+    const value: unknown = JSON.parse(
+      localStorage.getItem(storageKey) ?? 'null',
+    );
+    if (!value || typeof value !== 'object') return fallback;
+    const saved = value as Partial<Project>;
+    if (
+      typeof saved.title !== 'string' ||
+      !Array.isArray(saved.sections) ||
+      !Array.isArray(saved.requirements)
+    )
+      return fallback;
+    return {
+      ...fallback,
+      ...saved,
+      archived: saved.archived === true,
+      needs: Array.isArray(saved.needs) ? saved.needs : [],
+      verificationRecords: Array.isArray(saved.verificationRecords)
+        ? saved.verificationRecords
+        : [],
+      reviewDecisions: Array.isArray(saved.reviewDecisions)
+        ? saved.reviewDecisions
+        : [],
+      waivers: Array.isArray(saved.waivers) ? saved.waivers : [],
+      revisions: Array.isArray(saved.revisions) ? saved.revisions : [],
+      requirements: saved.requirements.map((requirement) => ({
+        ...requirement,
+        verificationRecordIds: Array.isArray(requirement.verificationRecordIds)
+          ? requirement.verificationRecordIds
+          : [],
+      })),
+    };
+  } catch {
+    return fallback;
+  }
+}
+
 function App() {
-  const [project, setProject] = useState<Project>(() => {
-    const saved = localStorage.getItem(storageKey);
-    return saved ? (JSON.parse(saved) as Project) : createProjectDraft();
-  });
+  const [project, setProject] = useState<Project>(loadProject);
   const [view, setView] = useState<
-    'overview' | 'requirements' | 'traceability' | 'revisions'
+    'overview' | 'requirements' | 'traceability' | 'reviews' | 'revisions'
   >('overview');
   const [selectedId, setSelectedId] = useState<string>();
   const [message, setMessage] = useState('Changes are saved in this browser.');
@@ -74,6 +113,48 @@ function App() {
         { id, statement: 'New stakeholder need', source: '' },
       ],
     });
+  };
+  const addVerificationRecord = () => {
+    const record = {
+      id: `VER-${String(project.verificationRecords.length + 1).padStart(3, '0')}`,
+      title: 'New verification record',
+      method: 'test' as const,
+      evidence: '',
+      status: 'planned' as const,
+    };
+    updateProject({
+      verificationRecords: [...project.verificationRecords, record],
+    });
+  };
+  const addReviewDecision = () => {
+    const decision = {
+      id: `REVIEW-${String(project.reviewDecisions.length + 1).padStart(3, '0')}`,
+      reviewer: '',
+      decision: 'needs-change' as const,
+      rationale: '',
+      createdAt: new Date().toISOString(),
+    };
+    updateProject({ reviewDecisions: [...project.reviewDecisions, decision] });
+  };
+  const addWaiver = (ruleId: string, location: string) => {
+    if (
+      project.waivers.some(
+        (item) => item.ruleId === ruleId && item.location === location,
+      )
+    )
+      return;
+    updateProject({
+      waivers: [
+        ...project.waivers,
+        {
+          id: `WAIVER-${String(project.waivers.length + 1).padStart(3, '0')}`,
+          ruleId,
+          location,
+          rationale: 'Accepted by human review.',
+        },
+      ],
+    });
+    setMessage(`Waived ${ruleId} at ${location}.`);
   };
   const download = (content: string, filename: string, type: string) => {
     const url = URL.createObjectURL(new Blob([content], { type }));
@@ -119,7 +200,13 @@ function App() {
         <aside className="sidebar" aria-label="Document navigation">
           <p className="sidebar-title">Document</p>
           {(
-            ['overview', 'requirements', 'traceability', 'revisions'] as const
+            [
+              'overview',
+              'requirements',
+              'traceability',
+              'reviews',
+              'revisions',
+            ] as const
           ).map((item) => (
             <button
               key={item}
@@ -131,6 +218,9 @@ function App() {
                 <span>{project.requirements.length}</span>
               )}
               {item === 'traceability' && <span>{findings.length}</span>}
+              {item === 'reviews' && (
+                <span>{project.reviewDecisions.length}</span>
+              )}
             </button>
           ))}
           <div className="sidebar-footer">
@@ -158,7 +248,20 @@ function App() {
             />
           )}
           {view === 'traceability' && (
-            <Traceability project={project} findings={findings} />
+            <Traceability
+              project={project}
+              findings={findings}
+              updateProject={updateProject}
+              addVerificationRecord={addVerificationRecord}
+              addWaiver={addWaiver}
+            />
+          )}
+          {view === 'reviews' && (
+            <Reviews
+              project={project}
+              updateProject={updateProject}
+              addReviewDecision={addReviewDecision}
+            />
           )}
           {view === 'revisions' && (
             <Revisions project={project} download={download} />
@@ -285,6 +388,84 @@ function Overview({
             </div>
           ))
         )}
+      </section>
+      <section className="panel">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Document profile</p>
+            <h3>Ordered sections</h3>
+          </div>
+        </div>
+        <div className="section-list">
+          {[...project.sections]
+            .sort((a, b) => a.order - b.order)
+            .map((section, index) => (
+              <div className="section-editor" key={section.id}>
+                <strong>{index + 1}</strong>
+                <input
+                  aria-label={`Section ${index + 1} title`}
+                  value={section.title}
+                  onChange={(event) =>
+                    updateProject({
+                      sections: project.sections.map((item) =>
+                        item.id === section.id
+                          ? { ...item, title: event.target.value }
+                          : item,
+                      ),
+                    })
+                  }
+                />
+                <textarea
+                  aria-label={`Section ${index + 1} description`}
+                  rows={2}
+                  value={section.description}
+                  placeholder="Section purpose or content"
+                  onChange={(event) =>
+                    updateProject({
+                      sections: project.sections.map((item) =>
+                        item.id === section.id
+                          ? { ...item, description: event.target.value }
+                          : item,
+                      ),
+                    })
+                  }
+                />
+              </div>
+            ))}
+        </div>
+        <button
+          className="secondary"
+          onClick={() =>
+            updateProject({
+              sections: [
+                ...project.sections,
+                {
+                  id: `section-${project.sections.length + 1}`,
+                  title: 'New section',
+                  description: '',
+                  order: project.sections.length + 1,
+                },
+              ],
+            })
+          }
+        >
+          Add section
+        </button>
+      </section>
+      <section className="panel archive-panel">
+        <div>
+          <p className="eyebrow">Project lifecycle</p>
+          <h3>{project.archived ? 'Archived project' : 'Active project'}</h3>
+          <p className="muted">
+            Archived projects remain available for export and review.
+          </p>
+        </div>
+        <button
+          className="secondary"
+          onClick={() => updateProject({ archived: !project.archived })}
+        >
+          {project.archived ? 'Restore project' : 'Archive project'}
+        </button>
       </section>
     </>
   );
@@ -496,6 +677,48 @@ function RequirementForm({
       <p className="help-text">
         Use Ctrl or Command plus click to select multiple needs.
       </p>
+      <label>
+        Related requirements
+        <select
+          multiple
+          value={requirement.relatedRequirementIds}
+          onChange={(event) =>
+            update({
+              relatedRequirementIds: [...event.target.selectedOptions].map(
+                (option) => option.value,
+              ),
+            })
+          }
+        >
+          {project.requirements
+            .filter((item) => item.id !== requirement.id)
+            .map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.id} — {item.title || 'Untitled requirement'}
+              </option>
+            ))}
+        </select>
+      </label>
+      <label>
+        Verification records
+        <select
+          multiple
+          value={requirement.verificationRecordIds}
+          onChange={(event) =>
+            update({
+              verificationRecordIds: [...event.target.selectedOptions].map(
+                (option) => option.value,
+              ),
+            })
+          }
+        >
+          {project.verificationRecords.map((record) => (
+            <option key={record.id} value={record.id}>
+              {record.id} — {record.title}
+            </option>
+          ))}
+        </select>
+      </label>
     </section>
   );
 }
@@ -503,9 +726,15 @@ function RequirementForm({
 function Traceability({
   project,
   findings,
+  updateProject,
+  addVerificationRecord,
+  addWaiver,
 }: {
   project: Project;
   findings: ReturnType<typeof validateProject>;
+  updateProject: (changes: Partial<Project>) => void;
+  addVerificationRecord: () => void;
+  addWaiver: (ruleId: string, location: string) => void;
 }) {
   return (
     <>
@@ -538,12 +767,102 @@ function Traceability({
                 <div>
                   <b>{finding.message}</b>
                   <p>
-                    {finding.location} · {finding.suggestion}
+                    {finding.ruleId} v{finding.ruleVersion} · {finding.location}{' '}
+                    · {finding.suggestion}
                   </p>
                 </div>
+                {!finding.waived && (
+                  <button
+                    className="small-button secondary"
+                    onClick={() => addWaiver(finding.ruleId, finding.location)}
+                  >
+                    Record waiver
+                  </button>
+                )}
+                {finding.waived && <span className="waived-label">Waived</span>}
               </article>
             ))}
           </div>
+        )}
+      </section>
+      <section className="panel">
+        <div className="section-heading">
+          <div>
+            <h3>Verification records</h3>
+            <p className="muted">
+              Keep evidence separate from the requirement statement.
+            </p>
+          </div>
+          <button className="secondary" onClick={addVerificationRecord}>
+            Add record
+          </button>
+        </div>
+        {project.verificationRecords.length === 0 ? (
+          <p className="muted">No verification records yet.</p>
+        ) : (
+          project.verificationRecords.map((record, index) => (
+            <div className="verification-row" key={record.id}>
+              <strong>{record.id}</strong>
+              <input
+                aria-label={`Verification ${index + 1} title`}
+                value={record.title}
+                onChange={(event) =>
+                  updateProject({
+                    verificationRecords: project.verificationRecords.map(
+                      (item) =>
+                        item.id === record.id
+                          ? { ...item, title: event.target.value }
+                          : item,
+                    ),
+                  })
+                }
+              />
+              <select
+                aria-label={`Verification ${index + 1} method`}
+                value={record.method}
+                onChange={(event) =>
+                  updateProject({
+                    verificationRecords: project.verificationRecords.map(
+                      (item) =>
+                        item.id === record.id
+                          ? {
+                              ...item,
+                              method: event.target.value as VerificationMethod,
+                            }
+                          : item,
+                    ),
+                  })
+                }
+              >
+                <option value="test">Test</option>
+                <option value="inspection">Inspection</option>
+                <option value="analysis">Analysis</option>
+                <option value="demonstration">Demonstration</option>
+              </select>
+              <select
+                aria-label={`Verification ${index + 1} status`}
+                value={record.status}
+                onChange={(event) =>
+                  updateProject({
+                    verificationRecords: project.verificationRecords.map(
+                      (item) =>
+                        item.id === record.id
+                          ? {
+                              ...item,
+                              status: event.target.value as VerificationStatus,
+                            }
+                          : item,
+                    ),
+                  })
+                }
+              >
+                <option value="planned">Planned</option>
+                <option value="passed">Passed</option>
+                <option value="failed">Failed</option>
+                <option value="blocked">Blocked</option>
+              </select>
+            </div>
+          ))
         )}
       </section>
       <section className="panel">
@@ -574,6 +893,143 @@ function Traceability({
             </tbody>
           </table>
         </div>
+      </section>
+    </>
+  );
+}
+
+function Reviews({
+  project,
+  updateProject,
+  addReviewDecision,
+}: {
+  project: Project;
+  updateProject: (changes: Partial<Project>) => void;
+  addReviewDecision: () => void;
+}) {
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">Human review</p>
+          <h2>Record decisions and their evidence.</h2>
+        </div>
+        <button onClick={addReviewDecision}>Add review decision</button>
+      </div>
+      <section className="panel">
+        <p className="muted">
+          Automated findings and human decisions are separate records. A waiver
+          records an accepted exception; it does not remove the original
+          finding.
+        </p>
+        {project.reviewDecisions.length === 0 ? (
+          <p className="muted">No review decisions recorded.</p>
+        ) : (
+          project.reviewDecisions.map((review, index) => (
+            <div className="review-row" key={review.id}>
+              <strong>{review.id}</strong>
+              <input
+                aria-label={`Reviewer ${index + 1}`}
+                value={review.reviewer}
+                placeholder="Reviewer"
+                onChange={(event) =>
+                  updateProject({
+                    reviewDecisions: project.reviewDecisions.map((item) =>
+                      item.id === review.id
+                        ? { ...item, reviewer: event.target.value }
+                        : item,
+                    ),
+                  })
+                }
+              />
+              <select
+                aria-label={`Review target ${index + 1}`}
+                value={review.requirementId ?? ''}
+                onChange={(event) =>
+                  updateProject({
+                    reviewDecisions: project.reviewDecisions.map((item) =>
+                      item.id === review.id
+                        ? {
+                            ...item,
+                            requirementId: event.target.value || undefined,
+                          }
+                        : item,
+                    ),
+                  })
+                }
+              >
+                <option value="">Project</option>
+                {project.requirements.map((requirement) => (
+                  <option key={requirement.id} value={requirement.id}>
+                    {requirement.id}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label={`Decision ${index + 1}`}
+                value={review.decision}
+                onChange={(event) =>
+                  updateProject({
+                    reviewDecisions: project.reviewDecisions.map((item) =>
+                      item.id === review.id
+                        ? {
+                            ...item,
+                            decision: event.target
+                              .value as ReviewDecision['decision'],
+                          }
+                        : item,
+                    ),
+                  })
+                }
+              >
+                <option value="accepted">Accepted</option>
+                <option value="rejected">Rejected</option>
+                <option value="needs-change">Needs change</option>
+              </select>
+              <textarea
+                aria-label={`Rationale ${index + 1}`}
+                rows={2}
+                value={review.rationale}
+                placeholder="Rationale"
+                onChange={(event) =>
+                  updateProject({
+                    reviewDecisions: project.reviewDecisions.map((item) =>
+                      item.id === review.id
+                        ? { ...item, rationale: event.target.value }
+                        : item,
+                    ),
+                  })
+                }
+              />
+            </div>
+          ))
+        )}
+      </section>
+      <section className="panel">
+        <h3>Rule waivers</h3>
+        {project.waivers.length === 0 ? (
+          <p className="muted">No rule waivers recorded.</p>
+        ) : (
+          project.waivers.map((waiver, index) => (
+            <div className="waiver-row" key={waiver.id}>
+              <strong>{waiver.ruleId}</strong>
+              <span>{waiver.location}</span>
+              <input
+                aria-label={`Waiver ${index + 1} rationale`}
+                value={waiver.rationale}
+                onChange={(event) =>
+                  updateProject({
+                    waivers: project.waivers.map((item) =>
+                      item.id === waiver.id
+                        ? { ...item, rationale: event.target.value }
+                        : item,
+                    ),
+                  })
+                }
+              />
+            </div>
+          ))
+        )}
       </section>
     </>
   );

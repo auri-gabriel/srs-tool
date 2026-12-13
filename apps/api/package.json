@@ -1,0 +1,12 @@
+{
+  "name": "@srs/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --experimental-strip-types src/server.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@srs/domain": "workspace:*"
+  }
+}

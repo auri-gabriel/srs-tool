@@ -309,6 +309,59 @@ th {
 .empty-state {
   padding: 3rem;
 }
+.section-list,
+.verification-row,
+.review-row {
+  display: grid;
+  gap: 0.7rem;
+}
+.section-editor {
+  align-items: start;
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: 2rem 1fr 2fr;
+  margin-bottom: 0.7rem;
+}
+.section-editor strong {
+  color: #176b87;
+  padding-top: 0.65rem;
+  text-align: center;
+}
+.archive-panel {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+.verification-row {
+  align-items: center;
+  grid-template-columns: 90px 2fr 1fr 1fr;
+  margin-top: 0.7rem;
+}
+.review-row {
+  border-bottom: 1px solid #e3e9ec;
+  grid-template-columns: 100px 1fr 120px 1fr 2fr;
+  padding: 0.8rem 0;
+}
+.review-row:last-child {
+  border-bottom: 0;
+}
+.small-button {
+  font-size: 0.78rem;
+  padding: 0.4rem 0.6rem;
+}
+.waived-label {
+  color: #27734b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.waiver-row {
+  align-items: center;
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: 140px 140px 1fr;
+  margin-top: 0.7rem;
+}
 @media (max-width: 800px) {
   .app-shell {
     padding: 1rem;
@@ -345,5 +398,17 @@ th {
   }
   .inline-row {
     grid-template-columns: 1fr;
+  }
+  .section-editor,
+  .verification-row,
+  .review-row {
+    grid-template-columns: 1fr;
+  }
+  .waiver-row {
+    grid-template-columns: 1fr;
+  }
+  .archive-panel {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

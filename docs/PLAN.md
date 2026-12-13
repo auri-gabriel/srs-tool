@@ -1,6 +1,6 @@
 # Implementation plan
 
-## Current milestone: local authoring vertical slice
+## Current milestone: local authoring and API vertical slice
 
 Acceptance criteria:
 
@@ -9,7 +9,9 @@ Acceptance criteria:
 - A web application renders and edits a local project without a backend.
 - Domain code remains independent of React and infrastructure.
 - Project context, sections, stakeholder needs, requirements, validation findings, traceability, Markdown export and revision snapshots are available.
+- Verification records, relationship-cycle findings, versioned rule metadata, human review decisions, rule waivers, archive state and local API CRUD are available.
 - Deterministic domain tests, strict type checks and a production web build are available.
+- The API has atomic file-backed persistence, Prisma schema/migration artifacts, and Pandoc PDF/DOCX conversion through fixed argument arrays.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
 
 Risks:
@@ -21,13 +23,13 @@ Completed cycles:
 
 1. Added the pure domain model for projects, sections, stakeholder needs, requirements, validation and revisions.
 2. Added the browser editor with local persistence, accessible labelled forms, traceability review and Markdown download.
+3. Added versioned validation rules, verification records, review decisions, waivers, relationship-cycle detection, project archive state, a local CRUD API, Prisma migration artifacts and Pandoc conversion.
 
 Next milestones:
 
-1. Add the API, Prisma schema, migrations, and project CRUD for durable multi-process storage.
-2. Add human review decisions, rule waivers, relationship-cycle checks and richer section editing.
-3. Add isolated Pandoc conversion for PDF and DOCX with operational failure reporting.
-4. Add browser end-to-end tests, backup/restore documentation and security review.
+1. Connect the API to Prisma/PostgreSQL through application interfaces and add transaction/integrity tests.
+2. Add API contracts/OpenAPI, browser end-to-end tests, backup/restore procedures and security review.
+3. Pin and containerize Pandoc with a documented PDF engine for reproducible operations.
 
 Known verification constraint:
 

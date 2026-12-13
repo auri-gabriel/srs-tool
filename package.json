@@ -4,8 +4,9 @@
   "packageManager": "pnpm@10.14.0",
   "scripts": {
     "build": "pnpm --filter @srs/web build",
-    "check": "pnpm --filter @srs/domain typecheck && pnpm --filter @srs/web typecheck",
+    "check": "pnpm --filter @srs/domain typecheck && pnpm --filter @srs/web typecheck && pnpm --filter @srs/api typecheck",
     "dev": "pnpm --filter @srs/web dev",
+    "api:dev": "pnpm --filter @srs/api dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm --filter @srs/domain test"
