@@ -111,8 +111,7 @@ export function AppShell({ controller }: { controller: AppController }) {
             SRS
           </span>
           <div className="workspace-identity">
-            <p className="eyebrow">{t('workspace')}</p>
-            <h1>{project.title || t('untitledProject')}</h1>
+            <h1>{t('workspace')}</h1>
           </div>
         </div>
         <div className="topbar-actions">
