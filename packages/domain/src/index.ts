@@ -400,6 +400,7 @@ export function createExampleProject(): Project {
       'Traceability — A link between a need, requirement, and verification record',
       'FR — Functional requirement',
       'QR — Quality requirement',
+      'CR — Constraint requirement',
     ],
     sections: draft.sections.map((section) => ({
       ...section,
@@ -427,7 +428,7 @@ export function createExampleProject(): Project {
     reviewDecisions: [
       {
         id: 'REVIEW-001',
-        requirementId: 'REQ-001',
+        requirementId: 'FR-001',
         reviewer: 'Example reviewer',
         decision: 'accepted',
         rationale: 'The requirement is specific and testable.',
@@ -620,28 +621,32 @@ function anchor(value: string): string {
     .replace(/(^-|-$)/g, '');
 }
 
+function markdownText(value: string): string {
+  return value.replace(/[\\`*_{}\[\]<>|]/g, '\\$&').replace(/\r?\n/g, '<br>');
+}
+
 export function serializeMarkdown(project: Project): string {
   const sections = [...project.sections].sort((a, b) => a.order - b.order);
   const lines = [
-    `# ${project.title.trim() || 'Untitled SRS project'}`,
+    `# ${markdownText(project.title.trim() || 'Untitled SRS project')}`,
     '',
     `## Scope {#${anchor('scope')}}`,
     '',
-    project.scope.trim() || '_No scope recorded._',
+    markdownText(project.scope.trim()) || '_No scope recorded._',
     '',
   ];
   if (project.stakeholders.length)
     lines.push(
       '## Stakeholders',
       '',
-      ...project.stakeholders.map((item) => `- ${item.trim()}`),
+      ...project.stakeholders.map((item) => `- ${markdownText(item.trim())}`),
       '',
     );
   if (project.glossary.length)
     lines.push(
       '## Glossary',
       '',
-      ...project.glossary.map((item) => `- ${item.trim()}`),
+      ...project.glossary.map((item) => `- ${markdownText(item.trim())}`),
       '',
     );
   if (project.needs.length)
@@ -652,34 +657,35 @@ export function serializeMarkdown(project: Project): string {
       '| --- | --- | --- |',
       ...project.needs.map(
         (need) =>
-          `| ${need.id} | ${need.statement.trim()} | ${need.source.trim() || 'Not recorded'} |`,
+          `| ${markdownText(need.id)} | ${markdownText(need.statement.trim())} | ${markdownText(need.source.trim() || 'Not recorded')} |`,
       ),
       '',
     );
   sections.forEach((section) =>
     lines.push(
-      `## ${section.title.trim()} {#${anchor(section.id) || section.id}}`,
+      `## ${markdownText(section.title.trim())} {#${anchor(section.id) || section.id}}`,
       '',
-      section.description.trim() || '_No content recorded._',
+      markdownText(section.description.trim()) || '_No content recorded._',
       '',
     ),
   );
   lines.push('## Requirements', '');
   project.requirements.forEach((requirement) =>
     lines.push(
-      `### ${requirement.id}: ${requirement.title.trim()} {#${anchor(requirement.id)}}`,
+      `### ${markdownText(requirement.id)}: ${markdownText(requirement.title.trim())} {#${anchor(requirement.id)}}`,
       '',
-      `**Statement:** ${requirement.statement.trim()}`,
+      `**Statement:** ${markdownText(requirement.statement.trim())}`,
       '',
-      `- Internal ID: ${requirement.internalId}`,
-      `- Type: ${requirement.type}`,
-      `- Priority: ${requirement.priority}`,
-      `- Status: ${requirement.status}`,
-      `- Source: ${requirement.source.trim() || 'Not recorded'}`,
-      `- Verification: ${requirement.verificationMethod ?? 'Missing'}`,
-      `- Verification records: ${requirement.verificationRecordIds.join(', ') || 'None'}`,
-      `- Related requirements: ${requirement.relatedRequirementIds.join(', ') || 'None'}`,
-      `- Acceptance criteria: ${requirement.acceptanceCriteria.trim() || 'Not recorded'}`,
+      `- Internal ID: ${markdownText(requirement.internalId)}`,
+      `- Type: ${markdownText(requirement.type)}`,
+      `- Priority: ${markdownText(requirement.priority)}`,
+      `- Status: ${markdownText(requirement.status)}`,
+      `- Source: ${markdownText(requirement.source.trim() || 'Not recorded')}`,
+      `- Rationale: ${markdownText(requirement.rationale.trim() || 'Not recorded')}`,
+      `- Verification: ${markdownText(requirement.verificationMethod ?? 'Missing')}`,
+      `- Verification records: ${markdownText(requirement.verificationRecordIds.join(', ') || 'None')}`,
+      `- Related requirements: ${markdownText(requirement.relatedRequirementIds.join(', ') || 'None')}`,
+      `- Acceptance criteria: ${markdownText(requirement.acceptanceCriteria.trim() || 'Not recorded')}`,
       '',
     ),
   );
@@ -690,7 +696,7 @@ export function serializeMarkdown(project: Project): string {
     '| --- | --- | --- |',
     ...project.requirements.map(
       (r) =>
-        `| [${r.id}](#${anchor(r.id)}) | ${r.needIds.join(', ') || 'Missing'} | ${r.verificationMethod ?? 'Missing'} |`,
+        `| [${markdownText(r.id)}](#${anchor(r.id)}) | ${markdownText(r.needIds.join(', ') || 'Missing')} | ${markdownText(r.verificationMethod ?? 'Missing')} |`,
     ),
     '',
   );
@@ -698,11 +704,11 @@ export function serializeMarkdown(project: Project): string {
     lines.push(
       '## Verification records',
       '',
-      '| ID | Title | Method | Status |',
-      '| --- | --- | --- | --- |',
+      '| ID | Title | Method | Status | Evidence |',
+      '| --- | --- | --- | --- | --- |',
       ...project.verificationRecords.map(
         (record) =>
-          `| ${record.id} | ${record.title.trim()} | ${record.method} | ${record.status} |`,
+          `| ${markdownText(record.id)} | ${markdownText(record.title.trim())} | ${markdownText(record.method)} | ${markdownText(record.status)} | ${markdownText(record.evidence.trim() || 'Not recorded')} |`,
       ),
       '',
     );
@@ -713,7 +719,7 @@ export function serializeMarkdown(project: Project): string {
       '',
       ...project.reviewDecisions.map(
         (decision) =>
-          `- ${decision.decision}: ${decision.requirementId ?? 'Project'} — ${decision.rationale.trim() || 'No rationale recorded.'}`,
+          `- ${markdownText(decision.decision)}: ${markdownText(decision.requirementId ?? 'Project')} — ${markdownText(decision.rationale.trim() || 'No rationale recorded.')} (Reviewer: ${markdownText(decision.reviewer.trim() || 'Not recorded')}; Date: ${markdownText(decision.createdAt)})`,
       ),
       '',
     );

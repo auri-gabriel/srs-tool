@@ -23,6 +23,8 @@ test('creates a complete deterministic example project', () => {
   assert.equal(project.needs.length, 5);
   assert.equal(project.title, 'SRS Tool Product Requirements');
   assert.equal(project.requirements[0]?.internalId, 'example-internal-001');
+  assert.equal(project.reviewDecisions[0]?.requirementId, 'FR-001');
+  assert.ok(project.glossary.includes('CR — Constraint requirement'));
   assert.equal(validateProject(project).length, 0);
 });
 
@@ -151,6 +153,51 @@ test('serializes the same project to deterministic markdown', () => {
   assert.match(serializeMarkdown(project), /## Traceability matrix/);
   assert.match(serializeMarkdown(project), /A buyer needs a clear checkout/);
   assert.match(serializeMarkdown(createExampleProject()), /Internal ID/);
+  assert.match(serializeMarkdown(createExampleProject()), /\| Evidence \|/);
+  assert.match(
+    serializeMarkdown(createExampleProject()),
+    /Reviewer: Example reviewer/,
+  );
+});
+
+test('escapes user content and includes requirement rationale in Markdown', () => {
+  const project = {
+    ...createProjectDraft(),
+    title: 'Checkout | Release',
+    requirements: [
+      {
+        ...createProjectDraft().requirements,
+        internalId: 'internal-1',
+        id: 'FR-001',
+        title: 'Export [safe] content',
+        statement: 'The system shall export content with | characters.',
+        type: 'functional' as const,
+        rationale: 'Developers need readable output.',
+        source: 'User input',
+        priority: 'must' as const,
+        status: 'draft' as const,
+        acceptanceCriteria: 'The output contains no broken table rows.',
+        verificationRecordIds: [],
+        needIds: [],
+        relatedRequirementIds: [],
+      },
+    ],
+  };
+  const markdown = serializeMarkdown(project);
+  assert.equal(markdown.includes('# Checkout \\| Release'), true);
+  assert.equal(markdown.includes('Export \\[safe\\] content'), true);
+  assert.equal(
+    markdown.includes('- Rationale: Developers need readable output.'),
+    true,
+  );
+  assert.equal(
+    markdown.includes('The system shall export content with \\| characters.'),
+    true,
+  );
+  assert.equal(
+    markdown.includes('The system shall export content with | characters.'),
+    false,
+  );
 });
 
 test('detects hierarchical requirement cycles', () => {
