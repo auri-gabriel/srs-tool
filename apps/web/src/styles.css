@@ -534,3 +534,163 @@ th {
     flex-direction: column;
   }
 }
+
+/* Reference-inspired visual system: white navigation, cobalt actions, black feature panels. */
+:root {
+  --brand-blue: #2d4db3;
+  --brand-blue-dark: #203a91;
+  --ink: #1e1e1e;
+  --paper: #f2f2f0;
+  --line: #d4d4d1;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+button {
+  background: var(--brand-blue);
+  border-radius: 0;
+  font-weight: 700;
+}
+button:hover {
+  background: var(--brand-blue-dark);
+}
+button.secondary {
+  background: #fff;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+button.secondary:hover {
+  background: #e8e8e5;
+}
+.app-shell {
+  max-width: none;
+  padding: 0;
+}
+.topbar {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  min-height: 76px;
+  padding: 0.75rem clamp(1rem, 5vw, 5rem);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.topbar h1 {
+  background: var(--brand-blue);
+  color: #fff;
+  display: inline-block;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  margin: 0.25rem 0 0;
+  padding: 0.45rem 0.65rem;
+}
+.eyebrow,
+.sidebar-title {
+  color: var(--brand-blue);
+}
+.layout {
+  gap: 0;
+  grid-template-columns: 250px 1fr;
+  min-height: calc(100vh - 76px);
+}
+.sidebar {
+  background: var(--ink);
+  border-right: 0;
+  color: #fff;
+  padding: 2rem 1rem;
+}
+.sidebar-title {
+  color: #fff;
+  font-size: 0.8rem;
+}
+.nav-item {
+  color: #e6e6e6;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+}
+.nav-item:hover,
+.nav-item.active {
+  background: var(--brand-blue);
+  color: #fff;
+}
+.nav-item.active {
+  border-left-color: #fff;
+}
+.sidebar-footer {
+  border-color: #4c4c4c;
+}
+.sidebar-footer small {
+  color: #c9c9c9;
+}
+.content {
+  padding: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 5vw, 5rem);
+}
+.page-heading {
+  margin-bottom: 2rem;
+}
+.page-heading h2,
+.management-header h1 {
+  letter-spacing: -0.04em;
+}
+.panel,
+.project-card {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 4%);
+}
+.panel h3,
+.project-list-section > .section-heading h2 {
+  border-left: 4px solid var(--brand-blue);
+  padding-left: 0.7rem;
+}
+.management-shell {
+  background: var(--paper);
+  max-width: none;
+  min-height: 100vh;
+  padding: clamp(1rem, 5vw, 4rem) clamp(1rem, 8vw, 7rem);
+}
+.management-header {
+  background: var(--ink);
+  border-radius: 0;
+  color: #fff;
+  margin: 0 auto 2.5rem;
+  max-width: 1140px;
+  padding: clamp(2rem, 6vw, 5rem);
+}
+.management-header .eyebrow {
+  color: #fff;
+}
+.management-header > p:not(.eyebrow) {
+  color: #e2e2e2;
+}
+.management-header h1 {
+  color: #fff;
+}
+.management-language {
+  color: #fff;
+}
+.project-list-section {
+  margin: 0 auto 2rem;
+  max-width: 1140px;
+}
+.project-card {
+  box-shadow: none;
+}
+.project-card h3 {
+  letter-spacing: -0.02em;
+}
+.status-pill {
+  border-radius: 0;
+}
+.language-control select,
+input,
+select,
+textarea {
+  border-radius: 0;
+}
+.finding,
+.success {
+  border-radius: 0;
+}
