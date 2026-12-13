@@ -223,6 +223,17 @@ async function handle(
         error: 'Project validation failed.',
         findings: errors,
       });
+    const submittedInternalIds = new Set(
+      input.requirements.map((requirement) => requirement.internalId),
+    );
+    const removedInternalIds = project.requirements
+      .map((requirement) => requirement.internalId)
+      .filter((internalId) => !submittedInternalIds.has(internalId));
+    if (removedInternalIds.length)
+      return send(response, 422, {
+        error: 'Requirement internal IDs are immutable.',
+        internalIds: removedInternalIds,
+      });
     store[project.id] = input;
     await writeStore(store);
     return send(response, 200, input);
