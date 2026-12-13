@@ -310,6 +310,89 @@ label {
 .entry-editor-form {
   max-width: 48rem;
 }
+.relationship-picker {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.relationship-picker-heading,
+.relationship-picker-panel-heading {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+.relationship-picker-heading .field-label {
+  font-weight: 700;
+}
+.relationship-list {
+  border: 1px solid var(--line);
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+}
+.relationship-list li {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: 0.65rem 0.75rem;
+}
+.relationship-list li:last-child {
+  border-bottom: 0;
+}
+.relationship-list li > span {
+  display: flex;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.relationship-list li > span span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.relationship-remove {
+  background: transparent;
+  border: 0;
+  color: var(--brand-blue);
+  cursor: pointer;
+  flex: 0 0 auto;
+  font-weight: 700;
+  padding: 0.25rem;
+}
+.relationship-remove:hover,
+.relationship-remove:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.relationship-empty {
+  border: 1px dashed var(--line);
+  color: var(--text-muted);
+  margin: 0.65rem 0 0;
+  padding: 0.75rem;
+}
+.relationship-picker-panel {
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  margin-top: 0.75rem;
+  padding: 1rem;
+}
+.relationship-options {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  max-height: 14rem;
+  overflow: auto;
+}
+.relationship-options label {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.6rem;
+}
+.relationship-options input {
+  margin-top: 0.2rem;
+  width: auto;
+}
 input,
 select,
 textarea {

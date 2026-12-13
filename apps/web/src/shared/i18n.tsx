@@ -180,7 +180,11 @@ export const translations = {
     helpStakeholderNeeds:
       'What to enter: Stakeholder needs that this requirement helps satisfy.\n\nTip: Select every direct need, but do not create links only because two items use similar words.\n\nExample: A project export requirement supports the need for recoverable document history.',
     selectionHelp:
-      'Tip: Use Ctrl or Command plus click to select multiple items. Select only needs that have a direct relationship.',
+      'Tip: Select multiple items with the checkboxes. Add only relationships that are directly supported by the document.',
+    addItem: 'Add',
+    addSelected: 'Add selected',
+    removeItem: 'Remove',
+    noAvailableItems: 'All available items are already selected.',
     qualityCoverage: 'Quality and coverage',
     reviewEvidence: 'Review the evidence behind the document.',
     automatedFindings: 'Validation findings',
@@ -504,7 +508,11 @@ export const translations = {
     helpStakeholderNeeds:
       'O que informar: Necessidades das partes interessadas que este requisito ajuda a atender.\n\nDica: Selecione toda necessidade direta, mas não crie vínculos somente porque dois itens usam palavras parecidas.\n\nExemplo: Um requisito de exportação apoia a necessidade de histórico recuperável do documento.',
     selectionHelp:
-      'Use Ctrl ou Command mais clique para selecionar vários itens.',
+      'Dica: Selecione vários itens usando as caixas de seleção. Adicione somente relações diretamente apoiadas pelo documento.',
+    addItem: 'Adicionar',
+    addSelected: 'Adicionar selecionados',
+    removeItem: 'Remover',
+    noAvailableItems: 'Todos os itens disponíveis já estão selecionados.',
     qualityCoverage: 'Qualidade e cobertura',
     reviewEvidence: 'Revise as evidências do documento.',
     automatedFindings: 'Achados de validação',

@@ -33,6 +33,7 @@ Acceptance criteria:
 - Every authoring form provides a reusable help button that opens a modal with field guidance, tips, and examples.
 - Entry-based authoring screens separate registers from entry editors for needs, sections, reviews, waivers, and verification records.
 - Verification editors allow users to select the requirements covered by each verification record.
+- Requirement relationship fields use selected-item lists with explicit add, remove, and multi-selection actions.
 - Validation findings provide actions that open the affected requirement field.
 - The example project includes the form-help, Simplified Technical English, and validation quick-fix requirements.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
@@ -62,6 +63,7 @@ Completed cycles:
 16. Expanded bilingual form guidance and changed the help modal action to a concise Close label.
 17. Added project deletion, template-based project creation, and persisted project language selection.
 18. Added requirement selection to verification record management with bidirectional traceability updates.
+19. Replaced requirement relationship multi-select controls with explicit list and add-picker interactions.
 
 Next milestones:
 

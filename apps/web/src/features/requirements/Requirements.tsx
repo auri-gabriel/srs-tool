@@ -70,6 +70,11 @@ type RequirementTranslationKey =
   | 'selectionHelp'
   | 'relatedRequirements'
   | 'verificationRecords'
+  | 'addItem'
+  | 'addSelected'
+  | 'removeItem'
+  | 'noAvailableItems'
+  | 'cancel'
   | 'noValue'
   | 'untitledRequirement'
   | 'helpRequirementTitle'
@@ -512,82 +517,167 @@ function RequirementForm({
           onChange={(event) => onUpdate({ rationale: event.target.value })}
         />
       </label>
-      <label>
-        <FieldLabel
-          label={copy('stakeholderNeeds')}
-          help={copy('helpStakeholderNeeds')}
-          closeLabel={copy('closeHelp')}
-        />
-        <select
-          multiple
-          value={requirement.needIds}
-          onChange={(event) =>
-            onUpdate({
-              needIds: [...event.target.selectedOptions].map(
-                (option) => option.value,
-              ),
-            })
-          }
-        >
-          {project.needs.map((need) => (
-            <option key={need.id} value={need.id}>
-              {need.id} — {need.statement}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p className="help-text">{copy('selectionHelp')}</p>
-      <label>
-        <FieldLabel
-          label={copy('relatedRequirements')}
-          help={copy('helpRelatedRequirements')}
-          closeLabel={copy('closeHelp')}
-        />
-        <select
-          autoFocus={focusField === 'relatedRequirementIds'}
-          multiple
-          value={requirement.relatedRequirementIds}
-          onChange={(event) =>
-            onUpdate({
-              relatedRequirementIds: [...event.target.selectedOptions].map(
-                (option) => option.value,
-              ),
-            })
-          }
-        >
-          {project.requirements
-            .filter((item) => item.id !== requirement.id)
-            .map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.id} — {item.title || copy('noValue')}
-              </option>
-            ))}
-        </select>
-      </label>
-      <label>
-        <FieldLabel
-          label={copy('verificationRecords')}
-          help={copy('helpVerificationRecords')}
-          closeLabel={copy('closeHelp')}
-        />
-        <select
-          multiple
-          value={requirement.verificationRecordIds}
-          onChange={(event) =>
-            onUpdate({
-              verificationRecordIds: [...event.target.selectedOptions].map(
-                (option) => option.value,
-              ),
-            })
-          }
-        >
-          {project.verificationRecords.map((record) => (
-            <option key={record.id} value={record.id}>
-              {record.id} — {record.title}
-            </option>
-          ))}
-        </select>
-      </label>
+      <RelationshipPicker
+        label={copy('stakeholderNeeds')}
+        help={copy('helpStakeholderNeeds')}
+        selectedIds={requirement.needIds}
+        items={project.needs.map((need) => ({
+          id: need.id,
+          label: need.statement || copy('noValue'),
+        }))}
+        copy={copy}
+        onChange={(needIds) => onUpdate({ needIds })}
+      />
+      <RelationshipPicker
+        label={copy('relatedRequirements')}
+        help={copy('helpRelatedRequirements')}
+        selectedIds={requirement.relatedRequirementIds}
+        items={project.requirements
+          .filter((item) => item.id !== requirement.id)
+          .map((item) => ({
+            id: item.id,
+            label: item.title || copy('noValue'),
+          }))}
+        copy={copy}
+        autoFocus={focusField === 'relatedRequirementIds'}
+        onChange={(relatedRequirementIds) =>
+          onUpdate({ relatedRequirementIds })
+        }
+      />
+      <RelationshipPicker
+        label={copy('verificationRecords')}
+        help={copy('helpVerificationRecords')}
+        selectedIds={requirement.verificationRecordIds}
+        items={project.verificationRecords.map((record) => ({
+          id: record.id,
+          label: record.title || copy('noValue'),
+        }))}
+        copy={copy}
+        onChange={(verificationRecordIds) =>
+          onUpdate({ verificationRecordIds })
+        }
+      />
     </section>
+  );
+}
+
+type RelationshipItem = { readonly id: string; readonly label: string };
+
+function RelationshipPicker({
+  label,
+  help,
+  selectedIds,
+  items,
+  copy,
+  autoFocus,
+  onChange,
+}: {
+  readonly label: string;
+  readonly help: string;
+  readonly selectedIds: readonly string[];
+  readonly items: readonly RelationshipItem[];
+  readonly copy: RequirementCopy;
+  readonly autoFocus?: boolean;
+  readonly onChange: (ids: string[]) => void;
+}) {
+  const [isAdding, setIsAdding] = useState(false);
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
+  const selectedItems = selectedIds
+    .map((id) => items.find((item) => item.id === id))
+    .filter((item): item is RelationshipItem => item !== undefined);
+  const availableItems = items.filter((item) => !selectedIds.includes(item.id));
+
+  const openPicker = () => {
+    setPendingIds([]);
+    setIsAdding(true);
+  };
+
+  return (
+    <div className="relationship-picker">
+      <div className="relationship-picker-heading">
+        <FieldLabel label={label} help={help} closeLabel={copy('closeHelp')} />
+        <ActionButton
+          type="button"
+          variant="secondary"
+          autoFocus={autoFocus}
+          onClick={openPicker}
+          disabled={availableItems.length === 0}
+        >
+          {copy('addItem')}
+        </ActionButton>
+      </div>
+      {selectedItems.length === 0 ? (
+        <p className="relationship-empty">{copy('noValue')}</p>
+      ) : (
+        <ul className="relationship-list">
+          {selectedItems.map((item) => (
+            <li key={item.id}>
+              <span>
+                <strong>{item.id}</strong>
+                <span>{item.label}</span>
+              </span>
+              <button
+                type="button"
+                className="relationship-remove"
+                onClick={() =>
+                  onChange(selectedIds.filter((id) => id !== item.id))
+                }
+              >
+                {copy('removeItem')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="help-text">{copy('selectionHelp')}</p>
+      {isAdding && (
+        <div className="relationship-picker-panel">
+          <div className="relationship-picker-panel-heading">
+            <strong>{label}</strong>
+            <button
+              type="button"
+              className="relationship-remove"
+              onClick={() => setIsAdding(false)}
+            >
+              {copy('cancel')}
+            </button>
+          </div>
+          {availableItems.length === 0 ? (
+            <p className="muted">{copy('noAvailableItems')}</p>
+          ) : (
+            <div className="relationship-options">
+              {availableItems.map((item) => (
+                <label key={item.id}>
+                  <input
+                    type="checkbox"
+                    checked={pendingIds.includes(item.id)}
+                    onChange={(event) =>
+                      setPendingIds((current) =>
+                        event.target.checked
+                          ? [...current, item.id]
+                          : current.filter((id) => id !== item.id),
+                      )
+                    }
+                  />
+                  <span>
+                    <strong>{item.id}</strong> {item.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          )}
+          <ActionButton
+            type="button"
+            onClick={() => {
+              onChange([...selectedIds, ...pendingIds]);
+              setIsAdding(false);
+            }}
+            disabled={pendingIds.length === 0}
+          >
+            {copy('addSelected')}
+          </ActionButton>
+        </div>
+      )}
+    </div>
   );
 }
