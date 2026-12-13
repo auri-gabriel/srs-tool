@@ -1,0 +1,99 @@
+openapi: 3.1.0
+info:
+  title: SRS Authoring API
+  version: 0.1.0
+  description: Local-only API for project persistence, revisions, export, and conversion.
+servers:
+  - url: http://127.0.0.1:3000
+paths:
+  /health:
+    get:
+      responses:
+        '200':
+          description: Service health.
+  /api/projects:
+    get:
+      summary: List projects
+      responses:
+        '200':
+          description: Project summaries.
+    post:
+      summary: Create a project
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+      responses:
+        '201':
+          description: Created project.
+  /api/projects/{projectId}:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      summary: Read a project
+      responses:
+        '200':
+          description: Project document.
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      summary: Replace a project
+      description: Rejects structural or deterministic validation errors.
+      responses:
+        '200':
+          description: Updated project.
+        '422':
+          description: Validation findings.
+  /api/projects/{projectId}/revisions:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    post:
+      summary: Save an immutable revision
+      responses:
+        '201':
+          description: Created revision.
+  /api/projects/{projectId}/export/markdown:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      summary: Export deterministic Markdown
+      responses:
+        '200':
+          description: UTF-8 Markdown snapshot.
+          content:
+            text/markdown:
+              schema:
+                type: string
+  /api/projects/{projectId}/export:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    post:
+      summary: Convert a project or revision
+      parameters:
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [pdf, docx]
+      responses:
+        '200':
+          description: Converted document.
+        '503':
+          description: Conversion tool unavailable or conversion failed.
+components:
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    NotFound:
+      description: Resource not found.

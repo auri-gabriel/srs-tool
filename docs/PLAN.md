@@ -12,6 +12,7 @@ Acceptance criteria:
 - Verification records, relationship-cycle findings, versioned rule metadata, human review decisions, rule waivers, archive state and local API CRUD are available.
 - Deterministic domain tests, strict type checks and a production web build are available.
 - The API has atomic file-backed persistence, Prisma schema/migration artifacts, and Pandoc PDF/DOCX conversion through fixed argument arrays.
+- The API surface has an OpenAPI contract and rejects structurally invalid or deterministic-error project replacements.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
 
 Risks:

@@ -10,6 +10,7 @@ import {
   createProjectDraft,
   createRevision,
   serializeMarkdown,
+  validateProject,
   type Project,
 } from '../../../packages/domain/src/index.ts';
 import {
@@ -32,6 +33,12 @@ function isProject(value: unknown): value is Project {
     typeof candidate.title === 'string' &&
     Array.isArray(candidate.sections) &&
     Array.isArray(candidate.requirements) &&
+    Array.isArray(candidate.stakeholders) &&
+    Array.isArray(candidate.glossary) &&
+    Array.isArray(candidate.needs) &&
+    Array.isArray(candidate.verificationRecords) &&
+    Array.isArray(candidate.reviewDecisions) &&
+    Array.isArray(candidate.waivers) &&
     Array.isArray(candidate.revisions)
   );
 }
@@ -207,6 +214,14 @@ async function handle(
       return send(response, 400, {
         error:
           'Body must contain the existing project ID and required collections.',
+      });
+    const errors = validateProject(input).filter(
+      ({ severity }) => severity === 'error',
+    );
+    if (errors.length)
+      return send(response, 422, {
+        error: 'Project validation failed.',
+        findings: errors,
       });
     store[project.id] = input;
     await writeStore(store);
