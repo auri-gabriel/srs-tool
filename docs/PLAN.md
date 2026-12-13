@@ -32,6 +32,7 @@ Acceptance criteria:
 - Requirement forms provide contextual help controls for each input.
 - Every authoring form provides a reusable help button that opens a modal with field guidance, tips, and examples.
 - Entry-based authoring screens separate registers from entry editors for needs, sections, reviews, waivers, and verification records.
+- Verification editors allow users to select the requirements covered by each verification record.
 - Validation findings provide actions that open the affected requirement field.
 - The example project includes the form-help, Simplified Technical English, and validation quick-fix requirements.
 - Local PostgreSQL configuration is documented as a loopback-only Compose service.
@@ -60,6 +61,7 @@ Completed cycles:
 15. Separated non-requirement entry lists from their editors across overview, review, and traceability screens.
 16. Expanded bilingual form guidance and changed the help modal action to a concise Close label.
 17. Added project deletion, template-based project creation, and persisted project language selection.
+18. Added requirement selection to verification record management with bidirectional traceability updates.
 
 Next milestones:
 

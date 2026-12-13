@@ -64,6 +64,9 @@ export const translations = {
     verificationTitleField: 'Verification title',
     verificationMethodField: 'Verification method',
     verificationStatusField: 'Verification status',
+    verificationRequirements: 'Requirements for this verification',
+    helpVerificationRequirements:
+      'What to enter: The requirements that this verification record provides evidence for.\n\nTip: Select every requirement covered by the same evidence. Use Ctrl or Command plus click to select multiple requirements.\n\nExample: Select FR-001 when this record verifies project creation.',
     waiverRationaleField: 'Waiver rationale',
     closeHelp: 'Close',
     helpProjectTitle:
@@ -384,6 +387,9 @@ export const translations = {
     verificationTitleField: 'Título da verificação',
     verificationMethodField: 'Método de verificação',
     verificationStatusField: 'Status da verificação',
+    verificationRequirements: 'Requisitos desta verificação',
+    helpVerificationRequirements:
+      'O que informar: Os requisitos para os quais este registro fornece evidência.\n\nDica: Selecione todos os requisitos cobertos pela mesma evidência. Use Ctrl ou Command mais clique para selecionar vários requisitos.\n\nExemplo: Selecione FR-001 quando este registro verificar a criação de projetos.',
     waiverRationaleField: 'Justificativa da dispensa',
     closeHelp: 'Fechar',
     helpProjectTitle:

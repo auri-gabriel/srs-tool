@@ -159,12 +159,28 @@ export function Traceability({
         {record ? (
           <VerificationEditor
             record={record}
+            project={project}
             onBack={() => setRecordId(undefined)}
             onUpdate={(changes) =>
+              updateRecord(project, record.id, changes, updateProject)
+            }
+            onRequirementsChange={(requirementIds) =>
               updateProject({
-                verificationRecords: project.verificationRecords.map((item) =>
-                  item.id === record.id ? { ...item, ...changes } : item,
-                ),
+                requirements: project.requirements.map((requirement) => {
+                  const selected = requirementIds.includes(requirement.id);
+                  const linked = requirement.verificationRecordIds.includes(
+                    record.id,
+                  );
+                  if (selected === linked) return requirement;
+                  return {
+                    ...requirement,
+                    verificationRecordIds: selected
+                      ? [...requirement.verificationRecordIds, record.id]
+                      : requirement.verificationRecordIds.filter(
+                          (id) => id !== record.id,
+                        ),
+                  };
+                }),
               })
             }
           />
@@ -272,14 +288,23 @@ function EntryRegister({
 
 function VerificationEditor({
   record,
+  project,
   onBack,
   onUpdate,
+  onRequirementsChange,
 }: {
   readonly record: VerificationRecord;
+  readonly project: Project;
   readonly onBack: () => void;
   readonly onUpdate: (changes: Partial<VerificationRecord>) => void;
+  readonly onRequirementsChange: (requirementIds: readonly string[]) => void;
 }) {
   const { t } = useTranslation();
+  const selectedRequirementIds = project.requirements
+    .filter((requirement) =>
+      requirement.verificationRecordIds.includes(record.id),
+    )
+    .map((requirement) => requirement.id);
   return (
     <EditorShell
       title={`${t('verificationRecords')} · ${record.id}`}
@@ -341,8 +366,47 @@ function VerificationEditor({
           />
         </div>
       </label>
+      <label>
+        {t('verificationRequirements')}
+        <div className="form-control-with-help">
+          <select
+            multiple
+            value={selectedRequirementIds}
+            onChange={(event) =>
+              onRequirementsChange(
+                [...event.target.selectedOptions].map((option) => option.value),
+              )
+            }
+          >
+            {project.requirements.map((requirement) => (
+              <option key={requirement.id} value={requirement.id}>
+                {requirement.id} — {requirement.title || t('noValue')}
+              </option>
+            ))}
+          </select>
+          <FieldHelpButton
+            label={t('verificationRequirements')}
+            help={t('helpVerificationRequirements')}
+            closeLabel={t('closeHelp')}
+          />
+        </div>
+        <p className="help-text">{t('selectionHelp')}</p>
+      </label>
     </EditorShell>
   );
+}
+
+function updateRecord(
+  project: Project,
+  recordId: string,
+  changes: Partial<VerificationRecord>,
+  updateProject: (changes: Partial<Project>) => void,
+) {
+  updateProject({
+    verificationRecords: project.verificationRecords.map((item) =>
+      item.id === recordId ? { ...item, ...changes } : item,
+    ),
+  });
 }
 
 function EditorShell({
