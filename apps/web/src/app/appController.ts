@@ -1,0 +1,196 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  createExampleProject,
+  createRevision,
+  validateProject,
+  type Project,
+  type Requirement,
+} from '@srs/domain';
+import { useTranslation, type Language } from '../shared/i18n';
+import {
+  addReviewDecision as addReviewDecisionToProject,
+  addRuleWaiver,
+  addStakeholderNeed,
+  addVerificationRecord as addVerificationRecordToProject,
+  createRequirement,
+  updateRequirement as updateRequirementInProject,
+} from '../features/editor/editorModel';
+import {
+  createLocalProject,
+  loadProjects,
+  saveProjects,
+  upsertProject,
+} from '../features/projects/projectStore';
+import type { ProjectManagementCopy } from '../features/projects/ProjectManagementScreen';
+
+export type WorkspaceView =
+  | 'overview'
+  | 'requirements'
+  | 'traceability'
+  | 'reviews'
+  | 'revisions'
+  | 'help';
+
+export function useAppController() {
+  const { language, setLanguage, t } = useTranslation();
+  const [projects, setProjects] = useState<readonly Project[]>(loadProjects);
+  const [isProjectOpen, setIsProjectOpen] = useState(false);
+  const [project, setProject] = useState<Project>(
+    () => projects[0] ?? createLocalProject(),
+  );
+  const [view, setView] = useState<WorkspaceView>('overview');
+  const [selectedId, setSelectedId] = useState<string>();
+  const [message, setMessage] = useState(t('changesSaved'));
+  const findings = useMemo(() => validateProject(project), [project]);
+  const selected = project.requirements.find(({ id }) => id === selectedId);
+
+  useEffect(() => {
+    if (!isProjectOpen) return;
+    setProjects((current) => {
+      const nextProjects = upsertProject(current, project);
+      saveProjects(nextProjects);
+      return nextProjects;
+    });
+  }, [isProjectOpen, project]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const updateProject = (changes: Partial<Project>) =>
+    setProject((current) => ({ ...current, ...changes }));
+
+  const updateRequirement = (changes: Partial<Requirement>) => {
+    if (!selected) return;
+    setProject((current) =>
+      updateRequirementInProject(current, selected.id, changes),
+    );
+  };
+
+  const openProject = (nextProject: Project) => {
+    setProject(nextProject);
+    setSelectedId(undefined);
+    setIsProjectOpen(true);
+    setView('overview');
+  };
+
+  const addRequirement = () => {
+    const requirement = createRequirement(project);
+    setProject((current) => ({
+      ...current,
+      requirements: [...current.requirements, requirement],
+    }));
+    setSelectedId(requirement.id);
+    setView('requirements');
+  };
+
+  const addNeed = () => {
+    setProject((current) =>
+      addStakeholderNeed(current, t('newStakeholderNeed')),
+    );
+  };
+
+  const addVerificationRecord = () => {
+    setProject((current) =>
+      addVerificationRecordToProject(current, t('newVerificationRecord')),
+    );
+  };
+
+  const addReviewDecision = () => {
+    setProject((current) => addReviewDecisionToProject(current));
+  };
+
+  const addWaiver = (ruleId: string, location: string) => {
+    if (
+      project.waivers.some(
+        (item) => item.ruleId === ruleId && item.location === location,
+      )
+    )
+      return;
+    setProject((current) =>
+      addRuleWaiver(current, ruleId, location, 'Accepted by human review.'),
+    );
+    setMessage(`${t('waived')}: ${ruleId} · ${location}.`);
+  };
+
+  const download = (content: string, filename: string, type: string) => {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const saveRevision = () => {
+    const revision = createRevision(
+      project,
+      `Revision ${project.revisions.length + 1}`,
+    );
+    updateProject({ revisions: [...project.revisions, revision] });
+    setMessage(`${t('saved')} ${revision.label}.`);
+    setView('revisions');
+  };
+
+  const archiveProject = (target: Project) => {
+    const nextProjects = projects.map((item) =>
+      item.id === target.id ? { ...item, archived: !item.archived } : item,
+    );
+    setProjects(nextProjects);
+    saveProjects(nextProjects);
+    if (target.id === project.id) setIsProjectOpen(false);
+  };
+
+  const managementCopy: ProjectManagementCopy = {
+    eyebrow: t('projectManagement'),
+    title: t('projectManagement'),
+    description: t('manageProjects'),
+    newProject: t('newProject'),
+    exampleProject: t('createExampleProject'),
+    activeProjects: t('activeProjects'),
+    archivedProjects: t('archivedProjects'),
+    openProject: t('openProject'),
+    restoreProject: t('restoreProject'),
+    archiveProject: t('archiveProject'),
+    noProjects: t('noProjects'),
+    requirements: t('projectRequirements'),
+    revisions: t('projectRevisions'),
+    archived: t('projectArchived'),
+    active: t('projectActive'),
+    language: t('language'),
+    english: t('english'),
+    portuguese: t('portuguese'),
+  };
+
+  return {
+    language,
+    setLanguage,
+    t,
+    projects,
+    isProjectOpen,
+    project,
+    view,
+    setView,
+    selected,
+    findings,
+    message,
+    managementCopy,
+    setIsProjectOpen,
+    setSelectedId,
+    updateProject,
+    updateRequirement,
+    openProject,
+    createProject: () => openProject(createLocalProject()),
+    createExampleProject: () => openProject(createExampleProject()),
+    addRequirement,
+    addNeed,
+    addVerificationRecord,
+    addReviewDecision,
+    addWaiver,
+    download,
+    saveRevision,
+    archiveProject,
+  };
+}
+
+export type AppController = ReturnType<typeof useAppController>;
