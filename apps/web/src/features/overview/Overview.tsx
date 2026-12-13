@@ -1,22 +1,23 @@
-import type { Project } from '@srs/domain';
+import type { Project, Section, StakeholderNeed } from '@srs/domain';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from '../../shared/i18n';
-import {
-  ActionButton,
-  FieldHelpButton,
-  FieldLabel,
-  PageHeader,
-} from '../../shared/ui';
+import { ActionButton, FieldLabel, PageHeader } from '../../shared/ui';
 
-export function Overview({
-  project,
-  updateProject,
-  addNeed,
-}: {
-  project: Project;
-  updateProject: (changes: Partial<Project>) => void;
-  addNeed: () => void;
-}) {
+type OverviewProps = {
+  readonly project: Project;
+  readonly updateProject: (changes: Partial<Project>) => void;
+  readonly addNeed: () => string;
+};
+
+export function Overview({ project, updateProject, addNeed }: OverviewProps) {
   const { t } = useTranslation();
+  const [selectedNeedId, setSelectedNeedId] = useState<string>();
+  const [selectedSectionId, setSelectedSectionId] = useState<string>();
+  const selectedNeed = project.needs.find(({ id }) => id === selectedNeedId);
+  const selectedSection = project.sections.find(
+    ({ id }) => id === selectedSectionId,
+  );
+
   return (
     <>
       <PageHeader
@@ -59,12 +60,7 @@ export function Overview({
             rows={4}
             value={project.stakeholders.join('\n')}
             onChange={(event) =>
-              updateProject({
-                stakeholders: event.target.value
-                  .split('\n')
-                  .map((item) => item.trim())
-                  .filter(Boolean),
-              })
+              updateProject({ stakeholders: lines(event.target.value) })
             }
             placeholder={t('onePerLine')}
           />
@@ -79,154 +75,87 @@ export function Overview({
             rows={4}
             value={project.glossary.join('\n')}
             onChange={(event) =>
-              updateProject({
-                glossary: event.target.value
-                  .split('\n')
-                  .map((item) => item.trim())
-                  .filter(Boolean),
-              })
+              updateProject({ glossary: lines(event.target.value) })
             }
             placeholder={t('onePerLine')}
           />
         </label>
       </section>
       <section className="panel">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{t('traceabilityInputs')}</p>
-            <h3>{t('stakeholderNeeds')}</h3>
-          </div>
-          <ActionButton variant="secondary" onClick={addNeed}>
-            {t('addNeed')}
-          </ActionButton>
-        </div>
-        {project.needs.length === 0 ? (
-          <p className="muted">{t('needHelp')}</p>
+        {selectedNeed ? (
+          <NeedEditor
+            need={selectedNeed}
+            onBack={() => setSelectedNeedId(undefined)}
+            onUpdate={(changes) =>
+              updateProject({
+                needs: project.needs.map((item) =>
+                  item.id === selectedNeed.id ? { ...item, ...changes } : item,
+                ),
+              })
+            }
+          />
         ) : (
-          project.needs.map((need, index) => (
-            <div className="inline-row" key={need.id}>
-              <strong>{need.id}</strong>
-              <div className="form-control-with-help">
-                <input
-                  aria-label={`${t('needStatementField')} ${index + 1}`}
-                  value={need.statement}
-                  onChange={(event) =>
-                    updateProject({
-                      needs: project.needs.map((item) =>
-                        item.id === need.id
-                          ? { ...item, statement: event.target.value }
-                          : item,
-                      ),
-                    })
-                  }
-                />
-                <FieldHelpButton
-                  label={t('needStatementField')}
-                  help={t('helpNeedStatement')}
-                  closeLabel={t('closeHelp')}
-                />
-              </div>
-              <div className="form-control-with-help">
-                <input
-                  aria-label={`${t('needSourceField')} ${index + 1}`}
-                  value={need.source}
-                  placeholder={t('source')}
-                  onChange={(event) =>
-                    updateProject({
-                      needs: project.needs.map((item) =>
-                        item.id === need.id
-                          ? { ...item, source: event.target.value }
-                          : item,
-                      ),
-                    })
-                  }
-                />
-                <FieldHelpButton
-                  label={t('needSourceField')}
-                  help={t('helpNeedSource')}
-                  closeLabel={t('closeHelp')}
-                />
-              </div>
-            </div>
-          ))
+          <EntryRegister
+            eyebrow={t('traceabilityInputs')}
+            title={t('stakeholderNeeds')}
+            help={t('needHelp')}
+            addLabel={t('addNeed')}
+            onAdd={() => setSelectedNeedId(addNeed())}
+            empty={t('needHelp')}
+            entries={project.needs.map((need) => ({
+              id: need.id,
+              summary: need.statement || t('noValue'),
+            }))}
+            onSelect={setSelectedNeedId}
+          />
         )}
       </section>
       <section className="panel">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{t('documentProfile')}</p>
-            <h3>{t('orderedSections')}</h3>
-          </div>
-        </div>
-        <div className="section-list">
-          {[...project.sections]
-            .sort((a, b) => a.order - b.order)
-            .map((section, index) => (
-              <div className="section-editor" key={section.id}>
-                <strong>{index + 1}</strong>
-                <div className="form-control-with-help">
-                  <input
-                    aria-label={`${t('sectionTitleField')} ${index + 1}`}
-                    value={section.title}
-                    onChange={(event) =>
-                      updateProject({
-                        sections: project.sections.map((item) =>
-                          item.id === section.id
-                            ? { ...item, title: event.target.value }
-                            : item,
-                        ),
-                      })
-                    }
-                  />
-                  <FieldHelpButton
-                    label={t('sectionTitleField')}
-                    help={t('helpSectionTitle')}
-                    closeLabel={t('closeHelp')}
-                  />
-                </div>
-                <div className="form-control-with-help">
-                  <textarea
-                    aria-label={`${t('sectionDescriptionField')} ${index + 1}`}
-                    rows={2}
-                    value={section.description}
-                    placeholder={t('sectionPurpose')}
-                    onChange={(event) =>
-                      updateProject({
-                        sections: project.sections.map((item) =>
-                          item.id === section.id
-                            ? { ...item, description: event.target.value }
-                            : item,
-                        ),
-                      })
-                    }
-                  />
-                  <FieldHelpButton
-                    label={t('sectionDescriptionField')}
-                    help={t('helpSectionDescription')}
-                    closeLabel={t('closeHelp')}
-                  />
-                </div>
-              </div>
-            ))}
-        </div>
-        <ActionButton
-          variant="secondary"
-          onClick={() =>
-            updateProject({
-              sections: [
-                ...project.sections,
-                {
-                  id: `section-${project.sections.length + 1}`,
-                  title: t('newSection'),
-                  description: '',
-                  order: project.sections.length + 1,
-                },
-              ],
-            })
-          }
-        >
-          {t('addSection')}
-        </ActionButton>
+        {selectedSection ? (
+          <SectionEditor
+            section={selectedSection}
+            onBack={() => setSelectedSectionId(undefined)}
+            onUpdate={(changes) =>
+              updateProject({
+                sections: project.sections.map((item) =>
+                  item.id === selectedSection.id
+                    ? { ...item, ...changes }
+                    : item,
+                ),
+              })
+            }
+          />
+        ) : (
+          <EntryRegister
+            eyebrow={t('documentProfile')}
+            title={t('orderedSections')}
+            help={t('sectionPurpose')}
+            addLabel={t('addSection')}
+            onAdd={() => {
+              const id = `section-${project.sections.length + 1}`;
+              updateProject({
+                sections: [
+                  ...project.sections,
+                  {
+                    id,
+                    title: t('newSection'),
+                    description: '',
+                    order: project.sections.length + 1,
+                  },
+                ],
+              });
+              setSelectedSectionId(id);
+            }}
+            empty={t('noValue')}
+            entries={[...project.sections]
+              .sort((a, b) => a.order - b.order)
+              .map((section) => ({
+                id: section.id,
+                summary: section.title || t('noValue'),
+              }))}
+            onSelect={setSelectedSectionId}
+          />
+        )}
       </section>
       <section className="panel archive-panel">
         <div>
@@ -244,5 +173,176 @@ export function Overview({
         </ActionButton>
       </section>
     </>
+  );
+}
+
+function lines(value: string): string[] {
+  return value
+    .split('\n')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function EntryRegister({
+  eyebrow,
+  title,
+  help,
+  addLabel,
+  onAdd,
+  empty,
+  entries,
+  onSelect,
+}: {
+  readonly eyebrow: string;
+  readonly title: string;
+  readonly help: string;
+  readonly addLabel: string;
+  readonly onAdd: () => void;
+  readonly empty: string;
+  readonly entries: readonly { id: string; summary: string }[];
+  readonly onSelect: (id: string) => void;
+}) {
+  return (
+    <>
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">{eyebrow}</p>
+          <h3>{title}</h3>
+        </div>
+        <ActionButton variant="secondary" onClick={onAdd}>
+          {addLabel}
+        </ActionButton>
+      </div>
+      <p className="muted">{help}</p>
+      {entries.length === 0 ? (
+        <p className="muted">{empty}</p>
+      ) : (
+        <div className="entry-register">
+          {entries.map((entry) => (
+            <button
+              className="entry-register-row"
+              type="button"
+              key={entry.id}
+              onClick={() => onSelect(entry.id)}
+            >
+              <strong>{entry.id}</strong>
+              <span>{entry.summary}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function NeedEditor({
+  need,
+  onBack,
+  onUpdate,
+}: {
+  readonly need: StakeholderNeed;
+  readonly onBack: () => void;
+  readonly onUpdate: (changes: Partial<StakeholderNeed>) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <EntryEditor
+      title={`${t('stakeholderNeeds')} · ${need.id}`}
+      onBack={onBack}
+    >
+      <label>
+        <FieldLabel
+          label={t('needStatementField')}
+          help={t('helpNeedStatement')}
+          closeLabel={t('closeHelp')}
+        />
+        <input
+          value={need.statement}
+          onChange={(event) => onUpdate({ statement: event.target.value })}
+        />
+      </label>
+      <label>
+        <FieldLabel
+          label={t('needSourceField')}
+          help={t('helpNeedSource')}
+          closeLabel={t('closeHelp')}
+        />
+        <input
+          value={need.source}
+          placeholder={t('source')}
+          onChange={(event) => onUpdate({ source: event.target.value })}
+        />
+      </label>
+    </EntryEditor>
+  );
+}
+
+function SectionEditor({
+  section,
+  onBack,
+  onUpdate,
+}: {
+  readonly section: Section;
+  readonly onBack: () => void;
+  readonly onUpdate: (changes: Partial<Section>) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <EntryEditor
+      title={`${t('orderedSections')} · ${section.order}`}
+      onBack={onBack}
+    >
+      <label>
+        <FieldLabel
+          label={t('sectionTitleField')}
+          help={t('helpSectionTitle')}
+          closeLabel={t('closeHelp')}
+        />
+        <input
+          value={section.title}
+          onChange={(event) => onUpdate({ title: event.target.value })}
+        />
+      </label>
+      <label>
+        <FieldLabel
+          label={t('sectionDescriptionField')}
+          help={t('helpSectionDescription')}
+          closeLabel={t('closeHelp')}
+        />
+        <textarea
+          rows={5}
+          value={section.description}
+          placeholder={t('sectionPurpose')}
+          onChange={(event) => onUpdate({ description: event.target.value })}
+        />
+      </label>
+    </EntryEditor>
+  );
+}
+
+function EntryEditor({
+  title,
+  onBack,
+  children,
+}: {
+  readonly title: string;
+  readonly onBack: () => void;
+  readonly children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="entry-editor">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">{title}</p>
+          <h3>{t('editEntry')}</h3>
+        </div>
+        <ActionButton variant="secondary" onClick={onBack}>
+          {t('backToList')}
+        </ActionButton>
+      </div>
+      <div className="form-grid entry-editor-form">{children}</div>
+    </div>
   );
 }

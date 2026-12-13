@@ -1,4 +1,9 @@
-import { type Project, type ReviewDecision } from '@srs/domain';
+import {
+  type Project,
+  type ReviewDecision,
+  type RuleWaiver,
+} from '@srs/domain';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from '../../shared/i18n';
 import { ActionButton, FieldHelpButton, PageHeader } from '../../shared/ui';
 
@@ -6,169 +11,287 @@ export function Reviews({
   project,
   updateProject,
   addReviewDecision,
+  addWaiver,
 }: {
-  project: Project;
-  updateProject: (changes: Partial<Project>) => void;
-  addReviewDecision: () => void;
+  readonly project: Project;
+  readonly updateProject: (changes: Partial<Project>) => void;
+  readonly addReviewDecision: () => string;
+  readonly addWaiver: (ruleId: string, location: string) => string | undefined;
 }) {
   const { t } = useTranslation();
+  const [reviewId, setReviewId] = useState<string>();
+  const [waiverId, setWaiverId] = useState<string>();
+  const review = project.reviewDecisions.find(({ id }) => id === reviewId);
+  const waiver = project.waivers.find(({ id }) => id === waiverId);
   return (
     <>
       <PageHeader
         eyebrow={t('humanReview')}
         title={t('recordDecisions')}
         actions={
-          <ActionButton onClick={addReviewDecision}>
+          <ActionButton onClick={() => setReviewId(addReviewDecision())}>
             {t('addReviewDecision')}
           </ActionButton>
         }
       />
       <section className="panel">
-        <p className="muted">{t('reviewHelp')}</p>
-        {project.reviewDecisions.length === 0 ? (
-          <p className="muted">{t('noReview')}</p>
+        {review ? (
+          <ReviewEditor
+            review={review}
+            project={project}
+            onBack={() => setReviewId(undefined)}
+            onUpdate={(changes) =>
+              updateProject({
+                reviewDecisions: project.reviewDecisions.map((item) =>
+                  item.id === review.id ? { ...item, ...changes } : item,
+                ),
+              })
+            }
+          />
         ) : (
-          project.reviewDecisions.map((review, index) => (
-            <div className="review-row" key={review.id}>
-              <strong>{review.id}</strong>
-              <div className="form-control-with-help">
-                <input
-                  aria-label={`${t('reviewerField')} ${index + 1}`}
-                  value={review.reviewer}
-                  placeholder={t('reviewer')}
-                  onChange={(event) =>
-                    updateProject({
-                      reviewDecisions: project.reviewDecisions.map((item) =>
-                        item.id === review.id
-                          ? { ...item, reviewer: event.target.value }
-                          : item,
-                      ),
-                    })
-                  }
-                />
-                <FieldHelpButton
-                  label={t('reviewerField')}
-                  help={t('helpReviewer')}
-                  closeLabel={t('closeHelp')}
-                />
-              </div>
-              <div className="form-control-with-help">
-                <select
-                  aria-label={`${t('reviewTarget')} ${index + 1}`}
-                  value={review.requirementId ?? ''}
-                  onChange={(event) =>
-                    updateProject({
-                      reviewDecisions: project.reviewDecisions.map((item) =>
-                        item.id === review.id
-                          ? {
-                              ...item,
-                              requirementId: event.target.value || undefined,
-                            }
-                          : item,
-                      ),
-                    })
-                  }
-                >
-                  <option value="">{t('project')}</option>
-                  {project.requirements.map((requirement) => (
-                    <option key={requirement.id} value={requirement.id}>
-                      {requirement.id}
-                    </option>
-                  ))}
-                </select>
-                <FieldHelpButton
-                  label={t('reviewTarget')}
-                  help={t('helpReviewTarget')}
-                  closeLabel={t('closeHelp')}
-                />
-              </div>
-              <div className="form-control-with-help">
-                <select
-                  aria-label={`${t('decisionField')} ${index + 1}`}
-                  value={review.decision}
-                  onChange={(event) =>
-                    updateProject({
-                      reviewDecisions: project.reviewDecisions.map((item) =>
-                        item.id === review.id
-                          ? {
-                              ...item,
-                              decision: event.target
-                                .value as ReviewDecision['decision'],
-                            }
-                          : item,
-                      ),
-                    })
-                  }
-                >
-                  <option value="accepted">{t('accepted')}</option>
-                  <option value="rejected">{t('rejected')}</option>
-                  <option value="needs-change">{t('needsChange')}</option>
-                </select>
-                <FieldHelpButton
-                  label={t('decisionField')}
-                  help={t('helpDecision')}
-                  closeLabel={t('closeHelp')}
-                />
-              </div>
-              <div className="form-control-with-help">
-                <textarea
-                  aria-label={`${t('rationaleField')} ${index + 1}`}
-                  rows={2}
-                  value={review.rationale}
-                  placeholder={t('rationale')}
-                  onChange={(event) =>
-                    updateProject({
-                      reviewDecisions: project.reviewDecisions.map((item) =>
-                        item.id === review.id
-                          ? { ...item, rationale: event.target.value }
-                          : item,
-                      ),
-                    })
-                  }
-                />
-                <FieldHelpButton
-                  label={t('rationaleField')}
-                  help={t('helpReviewRationale')}
-                  closeLabel={t('closeHelp')}
-                />
-              </div>
-            </div>
-          ))
+          <EntryRegister
+            title={t('reviewDecisions')}
+            help={t('reviewHelp')}
+            addLabel={t('addReviewDecision')}
+            onAdd={() => setReviewId(addReviewDecision())}
+            empty={t('noReview')}
+            entries={project.reviewDecisions.map((item) => ({
+              id: item.id,
+              summary: item.reviewer || t('noValue'),
+            }))}
+            onSelect={setReviewId}
+          />
         )}
       </section>
       <section className="panel">
-        <h3>{t('ruleWaivers')}</h3>
-        {project.waivers.length === 0 ? (
-          <p className="muted">{t('noWaivers')}</p>
+        {waiver ? (
+          <WaiverEditor
+            waiver={waiver}
+            onBack={() => setWaiverId(undefined)}
+            onUpdate={(changes) =>
+              updateProject({
+                waivers: project.waivers.map((item) =>
+                  item.id === waiver.id ? { ...item, ...changes } : item,
+                ),
+              })
+            }
+          />
         ) : (
-          project.waivers.map((waiver, index) => (
-            <div className="waiver-row" key={waiver.id}>
-              <strong>{waiver.ruleId}</strong>
-              <span>{waiver.location}</span>
-              <div className="form-control-with-help">
-                <input
-                  aria-label={`${t('waiverRationaleField')} ${index + 1}`}
-                  value={waiver.rationale}
-                  onChange={(event) =>
-                    updateProject({
-                      waivers: project.waivers.map((item) =>
-                        item.id === waiver.id
-                          ? { ...item, rationale: event.target.value }
-                          : item,
-                      ),
-                    })
-                  }
-                />
-                <FieldHelpButton
-                  label={t('waiverRationaleField')}
-                  help={t('helpWaiver')}
-                  closeLabel={t('closeHelp')}
-                />
-              </div>
-            </div>
-          ))
+          <EntryRegister
+            title={t('ruleWaivers')}
+            help={t('waiverHelp')}
+            empty={t('noWaivers')}
+            entries={project.waivers.map((item) => ({
+              id: item.id,
+              summary: `${item.ruleId} · ${item.location}`,
+            }))}
+            onSelect={setWaiverId}
+          />
         )}
       </section>
     </>
+  );
+}
+
+function EntryRegister({
+  title,
+  help,
+  addLabel,
+  onAdd,
+  empty,
+  entries,
+  onSelect,
+}: {
+  readonly title: string;
+  readonly help: string;
+  readonly addLabel?: string;
+  readonly onAdd?: () => void;
+  readonly empty: string;
+  readonly entries: readonly { id: string; summary: string }[];
+  readonly onSelect: (id: string) => void;
+}) {
+  return (
+    <>
+      <div className="section-heading">
+        <div>
+          <h3>{title}</h3>
+          <p className="muted">{help}</p>
+        </div>
+        {addLabel && onAdd && (
+          <ActionButton variant="secondary" onClick={onAdd}>
+            {addLabel}
+          </ActionButton>
+        )}
+      </div>
+      {entries.length === 0 ? (
+        <p className="muted">{empty}</p>
+      ) : (
+        <div className="entry-register">
+          {entries.map((entry) => (
+            <button
+              className="entry-register-row"
+              type="button"
+              key={entry.id}
+              onClick={() => onSelect(entry.id)}
+            >
+              <strong>{entry.id}</strong>
+              <span>{entry.summary}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function ReviewEditor({
+  review,
+  project,
+  onBack,
+  onUpdate,
+}: {
+  readonly review: ReviewDecision;
+  readonly project: Project;
+  readonly onBack: () => void;
+  readonly onUpdate: (changes: Partial<ReviewDecision>) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <EditorShell title={`${t('reviewerField')} · ${review.id}`} onBack={onBack}>
+      <label>
+        {t('reviewerField')}
+        <div className="form-control-with-help">
+          <input
+            value={review.reviewer}
+            placeholder={t('reviewer')}
+            onChange={(event) => onUpdate({ reviewer: event.target.value })}
+          />
+          <FieldHelpButton
+            label={t('reviewerField')}
+            help={t('helpReviewer')}
+            closeLabel={t('closeHelp')}
+          />
+        </div>
+      </label>
+      <label>
+        {t('reviewTarget')}
+        <div className="form-control-with-help">
+          <select
+            value={review.requirementId ?? ''}
+            onChange={(event) =>
+              onUpdate({ requirementId: event.target.value || undefined })
+            }
+          >
+            <option value="">{t('project')}</option>
+            {project.requirements.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.id}
+              </option>
+            ))}
+          </select>
+          <FieldHelpButton
+            label={t('reviewTarget')}
+            help={t('helpReviewTarget')}
+            closeLabel={t('closeHelp')}
+          />
+        </div>
+      </label>
+      <label>
+        {t('decisionField')}
+        <div className="form-control-with-help">
+          <select
+            value={review.decision}
+            onChange={(event) =>
+              onUpdate({
+                decision: event.target.value as ReviewDecision['decision'],
+              })
+            }
+          >
+            <option value="accepted">{t('accepted')}</option>
+            <option value="rejected">{t('rejected')}</option>
+            <option value="needs-change">{t('needsChange')}</option>
+          </select>
+          <FieldHelpButton
+            label={t('decisionField')}
+            help={t('helpDecision')}
+            closeLabel={t('closeHelp')}
+          />
+        </div>
+      </label>
+      <label>
+        {t('rationaleField')}
+        <div className="form-control-with-help">
+          <textarea
+            rows={5}
+            value={review.rationale}
+            placeholder={t('rationale')}
+            onChange={(event) => onUpdate({ rationale: event.target.value })}
+          />
+          <FieldHelpButton
+            label={t('rationaleField')}
+            help={t('helpReviewRationale')}
+            closeLabel={t('closeHelp')}
+          />
+        </div>
+      </label>
+    </EditorShell>
+  );
+}
+
+function WaiverEditor({
+  waiver,
+  onBack,
+  onUpdate,
+}: {
+  readonly waiver: RuleWaiver;
+  readonly onBack: () => void;
+  readonly onUpdate: (changes: Partial<RuleWaiver>) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <EditorShell title={`${t('ruleWaivers')} · ${waiver.id}`} onBack={onBack}>
+      <label>
+        {t('waiverRationaleField')}
+        <div className="form-control-with-help">
+          <textarea
+            rows={5}
+            value={waiver.rationale}
+            onChange={(event) => onUpdate({ rationale: event.target.value })}
+          />
+          <FieldHelpButton
+            label={t('waiverRationaleField')}
+            help={t('helpWaiver')}
+            closeLabel={t('closeHelp')}
+          />
+        </div>
+      </label>
+    </EditorShell>
+  );
+}
+
+function EditorShell({
+  title,
+  onBack,
+  children,
+}: {
+  readonly title: string;
+  readonly onBack: () => void;
+  readonly children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="entry-editor">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">{title}</p>
+          <h3>{t('editEntry')}</h3>
+        </div>
+        <ActionButton variant="secondary" onClick={onBack}>
+          {t('backToList')}
+        </ActionButton>
+      </div>
+      <div className="form-grid entry-editor-form">{children}</div>
+    </div>
   );
 }

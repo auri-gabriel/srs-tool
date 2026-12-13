@@ -203,6 +203,7 @@ export function AppShell({ controller }: { controller: AppController }) {
               project={project}
               updateProject={updateProject}
               addReviewDecision={addReviewDecision}
+              addWaiver={addWaiver}
             />
           )}
           {view === 'revisions' && (

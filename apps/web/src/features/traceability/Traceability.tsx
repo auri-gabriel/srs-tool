@@ -2,8 +2,10 @@ import {
   validateProject,
   type Project,
   type VerificationMethod,
+  type VerificationRecord,
   type VerificationStatus,
 } from '@srs/domain';
+import { useState, type ReactNode } from 'react';
 import { useTranslation, type Translation } from '../../shared/i18n';
 import type { RequirementField } from '../requirements/requirementFields';
 import { ActionButton, FieldHelpButton, PageHeader } from '../../shared/ui';
@@ -58,14 +60,19 @@ export function Traceability({
   addWaiver,
   onOpenRequirement,
 }: {
-  project: Project;
-  findings: ReturnType<typeof validateProject>;
-  updateProject: (changes: Partial<Project>) => void;
-  addVerificationRecord: () => void;
-  addWaiver: (ruleId: string, location: string) => void;
-  onOpenRequirement: (requirementId: string, field: RequirementField) => void;
+  readonly project: Project;
+  readonly findings: ReturnType<typeof validateProject>;
+  readonly updateProject: (changes: Partial<Project>) => void;
+  readonly addVerificationRecord: () => string;
+  readonly addWaiver: (ruleId: string, location: string) => string | undefined;
+  readonly onOpenRequirement: (
+    requirementId: string,
+    field: RequirementField,
+  ) => void;
 }) {
   const { t } = useTranslation();
+  const [recordId, setRecordId] = useState<string>();
+  const record = project.verificationRecords.find(({ id }) => id === recordId);
   return (
     <>
       <PageHeader eyebrow={t('qualityCoverage')} title={t('reviewEvidence')} />
@@ -108,7 +115,7 @@ export function Traceability({
                 )}
                 {fieldForFinding(finding.ruleId) &&
                   project.requirements.some(
-                    (requirement) => requirement.id === finding.location,
+                    (item) => item.id === finding.location,
                   ) && (
                     <ActionButton
                       variant="secondary"
@@ -129,104 +136,31 @@ export function Traceability({
         )}
       </section>
       <section className="panel">
-        <div className="section-heading">
-          <div>
-            <h3>{t('verificationRecords')}</h3>
-            <p className="muted">{t('keepEvidence')}</p>
-          </div>
-          <ActionButton variant="secondary" onClick={addVerificationRecord}>
-            {t('addRecord')}
-          </ActionButton>
-        </div>
-        {project.verificationRecords.length === 0 ? (
-          <p className="muted">{t('noRecords')}</p>
+        {record ? (
+          <VerificationEditor
+            record={record}
+            onBack={() => setRecordId(undefined)}
+            onUpdate={(changes) =>
+              updateProject({
+                verificationRecords: project.verificationRecords.map((item) =>
+                  item.id === record.id ? { ...item, ...changes } : item,
+                ),
+              })
+            }
+          />
         ) : (
-          project.verificationRecords.map((record, index) => (
-            <div className="verification-row" key={record.id}>
-              <strong>{record.id}</strong>
-              <div className="form-control-with-help">
-                <input
-                  aria-label={`${t('verificationTitleField')} ${index + 1}`}
-                  value={record.title}
-                  onChange={(event) =>
-                    updateProject({
-                      verificationRecords: project.verificationRecords.map(
-                        (item) =>
-                          item.id === record.id
-                            ? { ...item, title: event.target.value }
-                            : item,
-                      ),
-                    })
-                  }
-                />
-                <FieldHelpButton
-                  label={t('verificationTitleField')}
-                  help={t('helpVerificationTitle')}
-                  closeLabel={t('closeHelp')}
-                />
-              </div>
-              <div className="form-control-with-help">
-                <select
-                  aria-label={`${t('verificationMethodField')} ${index + 1}`}
-                  value={record.method}
-                  onChange={(event) =>
-                    updateProject({
-                      verificationRecords: project.verificationRecords.map(
-                        (item) =>
-                          item.id === record.id
-                            ? {
-                                ...item,
-                                method: event.target
-                                  .value as VerificationMethod,
-                              }
-                            : item,
-                      ),
-                    })
-                  }
-                >
-                  <option value="test">{t('test')}</option>
-                  <option value="inspection">{t('inspection')}</option>
-                  <option value="analysis">{t('analysis')}</option>
-                  <option value="demonstration">{t('demonstration')}</option>
-                </select>
-                <FieldHelpButton
-                  label={t('verificationMethodField')}
-                  help={t('helpVerificationMethod')}
-                  closeLabel={t('closeHelp')}
-                />
-              </div>
-              <div className="form-control-with-help">
-                <select
-                  aria-label={`${t('verificationStatusField')} ${index + 1}`}
-                  value={record.status}
-                  onChange={(event) =>
-                    updateProject({
-                      verificationRecords: project.verificationRecords.map(
-                        (item) =>
-                          item.id === record.id
-                            ? {
-                                ...item,
-                                status: event.target
-                                  .value as VerificationStatus,
-                              }
-                            : item,
-                      ),
-                    })
-                  }
-                >
-                  <option value="planned">{t('planned')}</option>
-                  <option value="passed">{t('passed')}</option>
-                  <option value="failed">{t('failed')}</option>
-                  <option value="blocked">{t('blocked')}</option>
-                </select>
-                <FieldHelpButton
-                  label={t('verificationStatusField')}
-                  help={t('helpVerificationStatus')}
-                  closeLabel={t('closeHelp')}
-                />
-              </div>
-            </div>
-          ))
+          <EntryRegister
+            title={t('verificationRecords')}
+            help={t('keepEvidence')}
+            addLabel={t('addRecord')}
+            onAdd={() => setRecordId(addVerificationRecord())}
+            empty={t('noRecords')}
+            entries={project.verificationRecords.map((item) => ({
+              id: item.id,
+              summary: item.title || t('noValue'),
+            }))}
+            onSelect={setRecordId}
+          />
         )}
       </section>
       <section className="panel">
@@ -263,5 +197,156 @@ export function Traceability({
         </div>
       </section>
     </>
+  );
+}
+
+function EntryRegister({
+  title,
+  help,
+  addLabel,
+  onAdd,
+  empty,
+  entries,
+  onSelect,
+}: {
+  readonly title: string;
+  readonly help: string;
+  readonly addLabel: string;
+  readonly onAdd: () => void;
+  readonly empty: string;
+  readonly entries: readonly { id: string; summary: string }[];
+  readonly onSelect: (id: string) => void;
+}) {
+  return (
+    <>
+      <div className="section-heading">
+        <div>
+          <h3>{title}</h3>
+          <p className="muted">{help}</p>
+        </div>
+        <ActionButton variant="secondary" onClick={onAdd}>
+          {addLabel}
+        </ActionButton>
+      </div>
+      {entries.length === 0 ? (
+        <p className="muted">{empty}</p>
+      ) : (
+        <div className="entry-register">
+          {entries.map((entry) => (
+            <button
+              className="entry-register-row"
+              type="button"
+              key={entry.id}
+              onClick={() => onSelect(entry.id)}
+            >
+              <strong>{entry.id}</strong>
+              <span>{entry.summary}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function VerificationEditor({
+  record,
+  onBack,
+  onUpdate,
+}: {
+  readonly record: VerificationRecord;
+  readonly onBack: () => void;
+  readonly onUpdate: (changes: Partial<VerificationRecord>) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <EditorShell
+      title={`${t('verificationRecords')} · ${record.id}`}
+      onBack={onBack}
+    >
+      <label>
+        {t('verificationTitleField')}
+        <div className="form-control-with-help">
+          <input
+            value={record.title}
+            onChange={(event) => onUpdate({ title: event.target.value })}
+          />
+          <FieldHelpButton
+            label={t('verificationTitleField')}
+            help={t('helpVerificationTitle')}
+            closeLabel={t('closeHelp')}
+          />
+        </div>
+      </label>
+      <label>
+        {t('verificationMethodField')}
+        <div className="form-control-with-help">
+          <select
+            value={record.method}
+            onChange={(event) =>
+              onUpdate({ method: event.target.value as VerificationMethod })
+            }
+          >
+            <option value="test">{t('test')}</option>
+            <option value="inspection">{t('inspection')}</option>
+            <option value="analysis">{t('analysis')}</option>
+            <option value="demonstration">{t('demonstration')}</option>
+          </select>
+          <FieldHelpButton
+            label={t('verificationMethodField')}
+            help={t('helpVerificationMethod')}
+            closeLabel={t('closeHelp')}
+          />
+        </div>
+      </label>
+      <label>
+        {t('verificationStatusField')}
+        <div className="form-control-with-help">
+          <select
+            value={record.status}
+            onChange={(event) =>
+              onUpdate({ status: event.target.value as VerificationStatus })
+            }
+          >
+            <option value="planned">{t('planned')}</option>
+            <option value="passed">{t('passed')}</option>
+            <option value="failed">{t('failed')}</option>
+            <option value="blocked">{t('blocked')}</option>
+          </select>
+          <FieldHelpButton
+            label={t('verificationStatusField')}
+            help={t('helpVerificationStatus')}
+            closeLabel={t('closeHelp')}
+          />
+        </div>
+      </label>
+    </EditorShell>
+  );
+}
+
+function EditorShell({
+  title,
+  onBack,
+  children,
+}: {
+  readonly title: string;
+  readonly onBack: () => void;
+  readonly children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="entry-editor">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">{title}</p>
+          <h3>{t('editEntry')}</h3>
+        </div>
+        <ActionButton variant="secondary" onClick={onBack}>
+          {t('backToList')}
+        </ActionButton>
+      </div>
+      <div className="form-grid entry-editor-form">{children}</div>
+    </div>
   );
 }

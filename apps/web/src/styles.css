@@ -280,6 +280,36 @@ label {
   color: var(--text-muted);
   line-height: 1.6;
 }
+.entry-register {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+}
+.entry-register-row {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 8rem minmax(0, 1fr) auto;
+  padding: 1rem 0;
+  text-align: left;
+  width: 100%;
+}
+.entry-register-row:hover,
+.entry-register-row:focus-visible {
+  background: var(--surface-muted);
+  color: var(--brand-blue);
+}
+.entry-register-row span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry-editor-form {
+  max-width: 48rem;
+}
 input,
 select,
 textarea {
@@ -1298,6 +1328,10 @@ textarea:focus-visible {
   }
   .management-project-grid {
     grid-template-columns: 1fr;
+  }
+  .entry-register-row {
+    gap: var(--space-2);
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   }
 }
 .muted,

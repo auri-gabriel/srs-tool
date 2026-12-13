@@ -116,32 +116,38 @@ export function useAppController() {
   };
 
   const addNeed = () => {
+    const id = `NEED-${String(project.needs.length + 1).padStart(3, '0')}`;
     setProject((current) =>
       addStakeholderNeed(current, t('newStakeholderNeed')),
     );
+    return id;
   };
 
   const addVerificationRecord = () => {
+    const id = `VER-${String(project.verificationRecords.length + 1).padStart(3, '0')}`;
     setProject((current) =>
       addVerificationRecordToProject(current, t('newVerificationRecord')),
     );
+    return id;
   };
 
   const addReviewDecision = () => {
+    const id = `REVIEW-${String(project.reviewDecisions.length + 1).padStart(3, '0')}`;
     setProject((current) => addReviewDecisionToProject(current));
+    return id;
   };
 
   const addWaiver = (ruleId: string, location: string) => {
-    if (
-      project.waivers.some(
-        (item) => item.ruleId === ruleId && item.location === location,
-      )
-    )
-      return;
+    const existing = project.waivers.find(
+      (item) => item.ruleId === ruleId && item.location === location,
+    );
+    if (existing) return existing.id;
+    const id = `WAIVER-${String(project.waivers.length + 1).padStart(3, '0')}`;
     setProject((current) =>
       addRuleWaiver(current, ruleId, location, 'Accepted by human review.'),
     );
     setMessage(`${t('waived')}: ${ruleId} · ${location}.`);
+    return id;
   };
 
   const download = (content: string, filename: string, type: string) => {
