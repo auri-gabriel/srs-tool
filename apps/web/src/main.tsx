@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -224,6 +225,9 @@ const translations = {
     ofRequirements: 'of',
     noMatchingRequirements: 'No requirements match the current filters.',
     editRequirement: 'Edit',
+    selectRequirement: 'Select a requirement',
+    selectRequirementHelp:
+      'Use Edit in the register to open a requirement. Your selection will appear below the table.',
   },
   'pt-BR': {
     language: 'Idioma',
@@ -411,6 +415,9 @@ const translations = {
     ofRequirements: 'de',
     noMatchingRequirements: 'Nenhum requisito corresponde aos filtros atuais.',
     editRequirement: 'Editar',
+    selectRequirement: 'Selecione um requisito',
+    selectRequirementHelp:
+      'Use Editar no registro para abrir um requisito. A seleção aparecerá abaixo da tabela.',
   },
 } as const;
 type TranslationKey = keyof typeof translations.en;
@@ -447,9 +454,7 @@ function App() {
   const [selectedId, setSelectedId] = useState<string>();
   const [message, setMessage] = useState(t('changesSaved'));
   const findings = useMemo(() => validateProject(project), [project]);
-  const selected =
-    project.requirements.find(({ id }) => id === selectedId) ??
-    project.requirements[0];
+  const selected = project.requirements.find(({ id }) => id === selectedId);
   useEffect(() => {
     if (!isProjectOpen) return;
     setProjects((current) => {
@@ -900,6 +905,7 @@ function Requirements({
   update: (changes: Partial<Requirement>) => void;
 }) {
   const { t } = useTranslation();
+  const editorRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
@@ -917,6 +923,10 @@ function Requirements({
         : Boolean(item.verificationMethod));
     return matchesQuery && matchesStatus && matchesType && matchesVerification;
   });
+  useEffect(() => {
+    if (selected)
+      editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [selected?.id]);
   return (
     <>
       <div className="page-heading">
@@ -1031,7 +1041,7 @@ function Requirements({
           </div>
         )}
       </section>
-      <div className="requirements-layout">
+      <div className="requirements-layout" ref={editorRef}>
         {selected ? (
           <RequirementForm
             requirement={selected}
@@ -1040,8 +1050,12 @@ function Requirements({
           />
         ) : (
           <section className="panel empty-state">
-            <h3>Select a requirement</h3>
-            <p>{t('firstRequirement')}</p>
+            <h3>{t('selectRequirement')}</h3>
+            <p>
+              {project.requirements.length
+                ? t('selectRequirementHelp')
+                : t('firstRequirement')}
+            </p>
           </section>
         )}
       </div>
