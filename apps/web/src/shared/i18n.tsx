@@ -10,7 +10,7 @@ export type Language = 'en' | 'pt-BR';
 export const translations = {
   en: {
     language: 'Language',
-    workspace: 'SRS authoring workspace',
+    workspace: 'SRS Tool',
     document: 'Document',
     overview: 'Overview',
     requirements: 'Requirements',
@@ -340,7 +340,7 @@ export const translations = {
   },
   'pt-BR': {
     language: 'Idioma',
-    workspace: 'espaço de autoria de SRS',
+    workspace: 'SRS Tool',
     document: 'Documento',
     overview: 'Visão geral',
     requirements: 'Requisitos',

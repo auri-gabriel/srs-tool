@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: SRS Authoring API
+  title: SRS Tool API
   version: 0.1.0
   description: Local-only API for project persistence, revisions, export, and conversion.
 servers:
