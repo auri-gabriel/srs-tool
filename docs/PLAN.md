@@ -24,6 +24,7 @@ Acceptance criteria:
 - The web interface uses Lucide icons for navigation, help controls, and register affordances instead of text glyphs.
 - The frontend builds as a static site for GitHub Pages without requiring the API.
 - The API is documented as an optional adapter for server-side PDF/DOCX conversion.
+- The example project template is sourced from a complete project exported through the web application.
 - The web visual system uses shared semantic color, spacing, focus, and surface tokens.
 - User-facing status labels, fallback text, and accessibility labels use the localization catalog.
 - Validation finding suggestions use the localization catalog in traceability and export review views.
@@ -73,6 +74,7 @@ Completed cycles:
 21. Moved relationship add pickers into modal dialogs and corrected list guidance spacing.
 22. Added Lucide icons for consistent navigation, help, and register controls.
 23. Made the frontend the default runtime and added a static GitHub Pages deployment workflow.
+24. Authored and exported a complete SRS for SRS Tool through the web UI and replaced the generated example with that project template.
 
 Next milestones:
 

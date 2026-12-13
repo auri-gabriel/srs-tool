@@ -388,6 +388,22 @@ function VerificationEditor({
         </div>
       </label>
       <label>
+        {t('verificationEvidenceField')}
+        <div className="form-control-with-help">
+          <textarea
+            rows={4}
+            value={record.evidence}
+            onChange={(event) => onUpdate({ evidence: event.target.value })}
+            placeholder={t('verificationEvidenceField')}
+          />
+          <FieldHelpButton
+            label={t('verificationEvidenceField')}
+            help={t('helpVerificationEvidence')}
+            closeLabel={t('closeHelp')}
+          />
+        </div>
+      </label>
+      <label>
         {t('verificationRequirements')}
         <div className="form-control-with-help">
           <select

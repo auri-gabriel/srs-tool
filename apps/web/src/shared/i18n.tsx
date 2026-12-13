@@ -67,6 +67,7 @@ export const translations = {
     verificationTitleField: 'Verification title',
     verificationMethodField: 'Verification method',
     verificationStatusField: 'Verification status',
+    verificationEvidenceField: 'Evidence or result',
     verificationRequirements: 'Requirements for this verification',
     helpVerificationRequirements:
       'What to enter: The requirements that this verification record provides evidence for.\n\nTip: Select every requirement covered by the same evidence. Use Ctrl or Command plus click to select multiple requirements.\n\nExample: Select FR-001 when this record verifies project creation.',
@@ -104,6 +105,8 @@ export const translations = {
       'What to enter: The method that will provide evidence for the requirement.\n\nTip: Use Test for executable behavior, Inspection for document or interface checks, Analysis for calculated results, and Demonstration for observed operation.\n\nExample: Inspection',
     helpVerificationStatus:
       'What to enter: The current state of the verification record.\n\nTip: Use Planned before evidence exists. Use Blocked when a known dependency prevents execution.\n\nExample: Passed',
+    helpVerificationEvidence:
+      'What to enter: The result, artifact, or reference that supports the verification status.\n\nTip: Name the evidence that a reviewer can inspect. Use a short reference when the full artifact is stored elsewhere.\n\nExample: Test run 2026-12-13; all project lifecycle scenarios passed.',
     helpLanguage:
       'What to enter: The language for the application interface.\n\nTip: This changes labels and guidance in this browser. It does not translate project content.\n\nExample: English',
     projectLifecycle: 'Project lifecycle',
@@ -397,6 +400,7 @@ export const translations = {
     verificationTitleField: 'Título da verificação',
     verificationMethodField: 'Método de verificação',
     verificationStatusField: 'Status da verificação',
+    verificationEvidenceField: 'Evidência ou resultado',
     verificationRequirements: 'Requisitos desta verificação',
     helpVerificationRequirements:
       'O que informar: Os requisitos para os quais este registro fornece evidência.\n\nDica: Selecione todos os requisitos cobertos pela mesma evidência. Use Ctrl ou Command mais clique para selecionar vários requisitos.\n\nExemplo: Selecione FR-001 quando este registro verificar a criação de projetos.',
@@ -434,6 +438,8 @@ export const translations = {
       'O que informar: O método que fornecerá evidência para o requisito.\n\nDica: Use Teste para comportamento executável, Inspeção para documentos ou interfaces, Análise para resultados calculados e Demonstração para operação observada.\n\nExemplo: Inspeção',
     helpVerificationStatus:
       'O que informar: O estado atual do registro de verificação.\n\nDica: Use Planejado antes de existir evidência. Use Bloqueado quando uma dependência impedir a execução.\n\nExemplo: Aprovado',
+    helpVerificationEvidence:
+      'O que informar: O resultado, artefato ou referência que apoia o status da verificação.\n\nDica: Nomeie a evidência que um revisor pode inspecionar. Use uma referência curta quando o artefato completo estiver armazenado em outro local.\n\nExemplo: Execução de teste em 13/12/2026; todos os cenários de ciclo de vida passaram.',
     helpLanguage:
       'O que informar: O idioma da interface da aplicação.\n\nDica: Isso altera rótulos e orientações neste navegador. Não traduz o conteúdo do projeto.\n\nExemplo: English',
     projectLifecycle: 'Ciclo de vida do projeto',

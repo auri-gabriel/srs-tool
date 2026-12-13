@@ -20,11 +20,11 @@ test('creates an SRS project with the suggested profile sections', () => {
 
 test('creates a complete deterministic example project', () => {
   const project = createExampleProject();
-  assert.equal(project.requirements.length, 18);
-  assert.equal(project.needs.length, 5);
-  assert.equal(project.title, 'SRS Tool Product Requirements');
-  assert.equal(project.requirements[0]?.internalId, 'example-internal-001');
-  assert.equal(project.reviewDecisions[0]?.requirementId, 'FR-001');
+  assert.equal(project.requirements.length, 17);
+  assert.equal(project.needs.length, 8);
+  assert.equal(project.title, 'SRS Tool — Product Requirements Specification');
+  assert.match(project.requirements[0]?.internalId ?? '', /^[0-9a-f-]{36}$/);
+  assert.equal(project.reviewDecisions[0]?.requirementId, undefined);
   assert.ok(project.glossary.includes('CR — Constraint requirement'));
   assert.equal(validateProject(project).length, 0);
 });
@@ -58,15 +58,17 @@ test('uses type-specific identifiers in the example project', () => {
     project.requirements.find(
       (item) => item.title === 'Use Simplified Technical English',
     )?.id,
-    'CR-002',
+    'CR-001',
   );
 });
 
 test('renames an existing requirement when its type changes', () => {
   const project = createExampleProject();
-  const changed = changeRequirementType(project, 'FR-011', 'constraint');
+  const source = project.requirements.find((item) => item.id === 'FR-011');
+  assert.ok(source);
+  const changed = changeRequirementType(project, source.id, 'constraint');
   const requirement = changed.requirements.find(
-    ({ internalId }) => internalId === 'example-internal-016',
+    ({ internalId }) => internalId === source.internalId,
   );
   assert.equal(requirement?.id, 'CR-003');
   assert.equal(requirement?.type, 'constraint');
@@ -173,7 +175,7 @@ test('serializes the same project to deterministic markdown', () => {
   assert.match(serializeMarkdown(createExampleProject()), /\| Evidence \|/);
   assert.match(
     serializeMarkdown(createExampleProject()),
-    /Reviewer: Example reviewer/,
+    /Reviewer: Requirements review board/,
   );
 });
 

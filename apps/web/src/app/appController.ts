@@ -72,9 +72,18 @@ export function useAppController() {
 
   const updateRequirement = (changes: Partial<Requirement>) => {
     if (!selected) return;
-    setProject((current) =>
-      updateRequirementInProject(current, selected.id, changes),
+    const nextProject = updateRequirementInProject(
+      project,
+      selected.id,
+      changes,
     );
+    const nextRequirement = nextProject.requirements.find(
+      ({ internalId }) => internalId === selected.internalId,
+    );
+    setProject(nextProject);
+    if (nextRequirement && nextRequirement.id !== selected.id) {
+      setSelectedId(nextRequirement.id);
+    }
   };
 
   const deleteRequirement = () => {
@@ -300,7 +309,10 @@ export function useAppController() {
     ) => {
       const nextProject =
         template === 'example'
-          ? createExampleProject(language)
+          ? {
+              ...createExampleProject(language),
+              id: `project-${crypto.randomUUID()}`,
+            }
           : createLocalProject(language);
       openProject(
         title.trim() ? { ...nextProject, title: title.trim() } : nextProject,
