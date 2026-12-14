@@ -211,6 +211,7 @@ textarea:focus-visible {
   padding: 1.25rem;
 }
 .form-grid {
+  align-items: start;
   display: grid;
   gap: 1.25rem;
   grid-template-columns: 1fr 1fr;
