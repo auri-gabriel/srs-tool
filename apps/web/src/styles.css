@@ -510,10 +510,13 @@ select[multiple] {
 }
 .editor-view-heading {
   align-items: flex-start;
-  display: flex;
+  display: grid;
   gap: 2rem;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
   margin-bottom: 1.5rem;
+}
+.editor-view-heading > div:first-child {
+  min-width: 0;
 }
 .editor-view-heading h2 {
   font-size: clamp(1.8rem, 4vw, 2.7rem);
@@ -529,6 +532,7 @@ select[multiple] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+  justify-content: flex-end;
 }
 .danger {
   background: var(--danger);
@@ -973,6 +977,12 @@ th {
   .verification-row,
   .review-row {
     grid-template-columns: 1fr;
+  }
+  .editor-view-heading {
+    grid-template-columns: 1fr;
+  }
+  .editor-actions {
+    justify-content: flex-start;
   }
   .waiver-row {
     grid-template-columns: 1fr;
