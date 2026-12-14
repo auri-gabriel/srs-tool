@@ -219,6 +219,14 @@ textarea:focus-visible {
 .form-grid label:first-child {
   grid-column: 1/-1;
 }
+.form-grid > div {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+}
+.form-grid > label:last-child {
+  grid-column: 1;
+  grid-row: 3;
+}
 .field-list {
   display: grid;
   gap: var(--space-2);
@@ -936,6 +944,11 @@ th {
   .requirements-layout,
   .two-col {
     grid-template-columns: 1fr;
+  }
+  .form-grid > div,
+  .form-grid > label:last-child {
+    grid-column: auto;
+    grid-row: auto;
   }
   .topbar,
   .page-heading {
