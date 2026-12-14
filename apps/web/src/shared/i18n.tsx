@@ -38,6 +38,10 @@ export const translations = {
     scope: 'Scope',
     scopePlaceholder: 'State what this specification covers and excludes.',
     stakeholders: 'Stakeholders',
+    stakeholder: 'Stakeholder',
+    stakeholderPlaceholder: 'Enter a stakeholder or stakeholder group',
+    addStakeholder: 'Add stakeholder',
+    removeStakeholder: 'Remove',
     glossary: 'Glossary',
     onePerLine: 'One item per line',
     traceabilityInputs: 'Traceability inputs',
@@ -78,7 +82,7 @@ export const translations = {
     helpScope:
       'What to enter: The system capabilities, users, and boundaries covered by this specification. State what is out of scope.\n\nTip: Write short sentences. Do not describe implementation details unless they limit the solution.\n\nExample: The portal manages customer tickets. It does not provide phone support.',
     helpStakeholders:
-      'What to enter: The people or groups who use, review, approve, maintain, or are affected by the system. Enter one per line.\n\nTip: Include both direct users and decision-makers.\n\nExample: Support agent\nProduct owner\nSecurity reviewer',
+      'What to enter: The people or groups who use, review, approve, maintain, or are affected by the system. Add one stakeholder per row.\n\nTip: Include both direct users and decision-makers.\n\nExample: Support agent',
     helpGlossary:
       'What to enter: Terms, abbreviations, or domain words that readers must understand. Enter one definition per line.\n\nTip: Define each term in the context of this project. Do not copy unclear jargon.\n\nExample: SLA — Service level agreement for support response time',
     helpNeedStatement:
@@ -371,6 +375,10 @@ export const translations = {
     scope: 'Escopo',
     scopePlaceholder: 'Declare o que esta especificação inclui e exclui.',
     stakeholders: 'Partes interessadas',
+    stakeholder: 'Parte interessada',
+    stakeholderPlaceholder: 'Informe uma pessoa ou grupo interessado',
+    addStakeholder: 'Adicionar parte interessada',
+    removeStakeholder: 'Remover',
     glossary: 'Glossário',
     onePerLine: 'Um item por linha',
     traceabilityInputs: 'Entradas de rastreabilidade',

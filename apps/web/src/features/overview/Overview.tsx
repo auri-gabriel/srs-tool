@@ -57,21 +57,54 @@ export function Overview({ project, updateProject, addNeed }: OverviewProps) {
             placeholder={t('scopePlaceholder')}
           />
         </label>
-        <label>
+        <div className="field-list">
           <FieldLabel
             label={t('stakeholders')}
             help={t('helpStakeholders')}
             closeLabel={t('closeHelp')}
           />
-          <textarea
-            rows={4}
-            value={project.stakeholders.join('\n')}
-            onChange={(event) =>
-              updateProject({ stakeholders: lines(event.target.value) })
+          <div className="stakeholder-list">
+            {project.stakeholders.map((stakeholder, index) => (
+              <div className="stakeholder-row" key={`${index}-${stakeholder}`}>
+                <input
+                  aria-label={`${t('stakeholder')} ${index + 1}`}
+                  value={stakeholder}
+                  placeholder={t('stakeholderPlaceholder')}
+                  onChange={(event) => {
+                    const stakeholders = [...project.stakeholders];
+                    stakeholders[index] = event.target.value;
+                    updateProject({ stakeholders });
+                  }}
+                />
+                <button
+                  className="small-button danger secondary"
+                  type="button"
+                  aria-label={`${t('removeStakeholder')} ${index + 1}`}
+                  onClick={() =>
+                    updateProject({
+                      stakeholders: project.stakeholders.filter(
+                        (_, itemIndex) => itemIndex !== index,
+                      ),
+                    })
+                  }
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  {t('removeStakeholder')}
+                </button>
+              </div>
+            ))}
+          </div>
+          <ActionButton
+            variant="secondary"
+            className="small-button stakeholder-add"
+            onClick={() =>
+              updateProject({ stakeholders: [...project.stakeholders, ''] })
             }
-            placeholder={t('onePerLine')}
-          />
-        </label>
+          >
+            <Plus size={15} aria-hidden="true" />
+            {t('addStakeholder')}
+          </ActionButton>
+        </div>
         <label>
           <FieldLabel
             label={t('glossary')}

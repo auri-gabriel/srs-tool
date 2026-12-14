@@ -218,6 +218,24 @@ textarea:focus-visible {
 .form-grid label:first-child {
   grid-column: 1/-1;
 }
+.field-list {
+  display: grid;
+  gap: var(--space-2);
+}
+.stakeholder-list {
+  display: grid;
+  gap: var(--space-2);
+}
+.stakeholder-row {
+  align-items: center;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.stakeholder-add {
+  justify-self: start;
+  margin-top: var(--space-1);
+}
 .section-heading,
 .form-heading,
 .revision-row {
