@@ -588,12 +588,24 @@ select[multiple] {
   margin-top: 1.25rem;
 }
 .back-button {
+  align-items: center;
   background: transparent;
-  color: var(--brand-blue);
-  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 700;
+  gap: 0.35rem;
+  margin-left: -0.5rem;
+  padding: 0.45rem 0.5rem;
 }
 .back-button:hover {
-  text-decoration: underline;
+  background: var(--surface-muted);
+  color: var(--brand-blue);
+}
+.back-button:focus-visible {
+  background: var(--surface);
 }
 @keyframes editor-enter {
   from {
@@ -1237,10 +1249,6 @@ textarea {
   background: var(--ink);
   color: var(--text-inverse);
 }
-.back-button {
-  color: var(--brand-blue);
-}
-
 /* Shared semantic tokens keep all screens visually consistent. */
 button:focus-visible,
 input:focus-visible,
